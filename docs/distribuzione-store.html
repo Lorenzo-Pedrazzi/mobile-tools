@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distribuzione delle app tramite Apple App Store e Google Play: programmi, costi, requisiti e documentazione</title>
+<style>
+:root{--fondo:#f6f7f9;--carta:#ffffff;--testo:#1c2330;--tenue:#5b6575;--linea:#dde2ea;--accento:#0b5cad;--accento-tenue:#e7f0fa;--info:#0b5cad;--info-fondo:#eaf2fb;--ok:#1d7a46;--ok-fondo:#e8f5ee;--attenzione:#8a5a00;--attenzione-fondo:#fdf4e1;--rischio:#a32020;--rischio-fondo:#fbeaea;--codice-fondo:#f1f3f6;--larghezza:900px}
+@media (prefers-color-scheme:dark){:root{--fondo:#12161d;--carta:#1a1f28;--testo:#e4e8ee;--tenue:#9aa4b2;--linea:#2e3644;--accento:#6aa8ee;--accento-tenue:#1c2a3c;--info:#6aa8ee;--info-fondo:#1a2636;--ok:#5cc28a;--ok-fondo:#17291f;--attenzione:#e0b050;--attenzione-fondo:#2c2414;--rischio:#ee7b7b;--rischio-fondo:#2f1a1a;--codice-fondo:#222834}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--testo);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+.impianto{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.indice{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--linea)}
+nav.indice .marchio{font-weight:700;font-size:15px;margin-bottom:4px}
+nav.indice .sotto{color:var(--tenue);font-size:13px;margin-bottom:18px}
+nav.indice ol{list-style:none;margin:0;padding:0;counter-reset:voce}
+nav.indice li{counter-increment:voce}
+nav.indice a{display:block;padding:6px 10px;border-radius:6px;color:var(--testo);text-decoration:none;font-size:14px}
+nav.indice a::before{content:counter(voce) ". ";color:var(--tenue)}
+nav.indice a:hover{background:var(--accento-tenue)}
+nav.indice a.attiva{background:var(--accento-tenue);color:var(--accento);font-weight:600}
+main{padding:32px 40px 80px;min-width:0}
+header.testata{max-width:var(--larghezza);border-bottom:3px solid var(--accento);padding-bottom:20px;margin-bottom:28px}
+header.testata .occhiello{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--accento);font-weight:700}
+header.testata h1{font-size:32px;line-height:1.2;margin:8px 0 10px}
+header.testata .sintesi{font-size:18px;color:var(--tenue);margin:0 0 14px}
+dl.meta{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0;font-size:14px}
+dl.meta div{display:flex;gap:6px}
+dl.meta dt{color:var(--tenue)}
+dl.meta dd{margin:0;font-weight:600}
+section.capitolo{max-width:var(--larghezza);background:var(--carta);border:1px solid var(--linea);border-radius:10px;padding:26px 30px;margin-bottom:24px;scroll-margin-top:16px}
+section.capitolo>h2{margin:0 0 6px;font-size:24px;line-height:1.25}
+section.capitolo>h2 .num{color:var(--accento);margin-right:8px}
+p.introduzione{font-size:17px;color:var(--tenue);margin-top:0}
+h3{font-size:19px;margin:26px 0 8px}
+h4{font-size:16px;margin:18px 0 6px}
+a{color:var(--accento)}
+code{font-family:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;font-size:.92em;background:var(--codice-fondo);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.blocco-codice{position:relative;margin:12px 0}
+.blocco-codice pre{margin:0;background:var(--codice-fondo);border:1px solid var(--linea);border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+.blocco-codice pre code{background:none;padding:0;overflow-wrap:normal}
+.blocco-codice .titolo-codice{font-size:12px;color:var(--tenue);margin-bottom:4px;font-family:Consolas,monospace}
+button.copia{position:absolute;top:8px;right:8px;font:12px "Segoe UI",system-ui,sans-serif;padding:3px 10px;border:1px solid var(--linea);background:var(--carta);color:var(--testo);border-radius:5px;cursor:pointer}
+.blocco-codice .titolo-codice+pre+button.copia,.blocco-codice .titolo-codice~button.copia{top:28px}
+button.copia:hover{border-color:var(--accento);color:var(--accento)}
+.url{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--codice-fondo);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere;user-select:all}
+.tabella{overflow-x:auto;margin:14px 0;border:1px solid var(--linea);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--linea)}
+th{background:var(--accento-tenue);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.filtro{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}
+.filtro input{flex:1;min-width:0;max-width:340px;padding:6px 10px;border:1px solid var(--linea);border-radius:6px;background:var(--carta);color:var(--testo);font:inherit}
+.nota{border-left:4px solid var(--info);background:var(--info-fondo);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.nota.ok{border-color:var(--ok);background:var(--ok-fondo)}
+.nota.attenzione{border-color:var(--attenzione);background:var(--attenzione-fondo)}
+.nota.rischio{border-color:var(--rischio);background:var(--rischio-fondo)}
+.nota .nota-titolo{display:block;font-weight:700;margin-bottom:2px}
+.nota p{margin:4px 0}
+ol.passi{list-style:none;counter-reset:passo;padding:0;margin:14px 0}
+ol.passi>li{counter-increment:passo;position:relative;padding:2px 0 14px 46px;border-left:2px solid var(--linea);margin-left:15px}
+ol.passi>li:last-child{border-left-color:transparent}
+ol.passi>li::before{content:counter(passo);position:absolute;left:-16px;top:0;width:30px;height:30px;border-radius:50%;background:var(--accento);color:var(--carta);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+ol.passi>li>strong:first-child{display:block}
+.cifre{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.cifra{border:1px solid var(--linea);border-radius:8px;padding:14px;background:var(--fondo)}
+.cifra .valore{display:block;font-size:26px;font-weight:700;color:var(--accento);line-height:1.2}
+.cifra .etichetta{display:block;font-size:13.5px;color:var(--tenue);margin-top:4px}
+.griglia2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.riquadro{border:1px solid var(--linea);border-radius:8px;padding:14px 16px;background:var(--fondo)}
+.riquadro h4{margin-top:0}
+.schema{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:16px 0}
+.schema .nodo{flex:1 1 150px;border:1px solid var(--linea);border-top:3px solid var(--accento);border-radius:8px;padding:10px 12px;background:var(--fondo);font-size:14px}
+.schema .nodo strong{display:block}
+.schema .freccia{align-self:center;color:var(--tenue);font-size:20px}
+.gettone{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--accento-tenue);color:var(--accento);white-space:nowrap}
+.gettone.ok{background:var(--ok-fondo);color:var(--ok)}
+.gettone.attenzione{background:var(--attenzione-fondo);color:var(--attenzione)}
+.gettone.rischio{background:var(--rischio-fondo);color:var(--rischio)}
+details{border:1px solid var(--linea);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--fondo)}
+details summary{cursor:pointer;font-weight:600}
+p.fonte{font-size:13px;color:var(--tenue);border-top:1px dashed var(--linea);padding-top:8px;margin-top:18px}
+ul.fonti{font-size:14px;padding-left:20px}
+ul.fonti li{margin:4px 0}
+footer.piede{max-width:var(--larghezza);color:var(--tenue);font-size:13px;margin-top:30px}
+@media (max-width:900px){.impianto{display:block}nav.indice{position:static;height:auto;border-right:0;border-bottom:1px solid var(--linea);padding:18px 16px}main{padding:22px 14px 60px}section.capitolo{padding:20px 16px}.griglia2{grid-template-columns:minmax(0,1fr)}header.testata h1{font-size:26px}.schema .freccia{transform:rotate(90deg);flex-basis:100%;text-align:center}}
+@media print{body{background:#fff;color:#000}.impianto{display:block}nav.indice,button.copia,.filtro{display:none}section.capitolo{border:0;padding:0;break-inside:auto}main{padding:0}}
+.tabella td ul,.riquadro ul,ol.passi>li ul{margin:4px 0 0;padding-left:20px}
+p.fonte+p.fonte{border-top:0;padding-top:0;margin-top:4px}
+.riquadro .tabella{background:var(--carta)}
+</style>
+</head>
+<body>
+<div class="impianto">
+<nav class="indice" aria-label="Indice del documento">
+<div class="marchio">Mobile Tools</div>
+<div class="sotto">Distribuzione negli store</div>
+<ol>
+<li><a href="#sintesi">Il confronto in breve</a></li>
+<li><a href="#apple">Apple: Developer Program e App Store</a></li>
+<li><a href="#google">Google: Play Console e Google Play</a></li>
+<li><a href="#aziendale">Distribuzione privata alle aziende clienti</a></li>
+<li><a href="#altri">Altri store Android</a></li>
+<li><a href="#percorso">Il percorso della prima pubblicazione</a></li>
+<li><a href="#riferimenti">Riferimenti</a></li>
+</ol>
+</nav>
+<main>
+<header class="testata">
+<div class="occhiello">Mobile Tools · Documentazione tecnica</div>
+<h1>Distribuzione delle app tramite Apple App Store e Google Play: programmi, costi, requisiti e documentazione</h1>
+<p class="sintesi">Confronto operativo tra Apple Developer Program e Google Play Console per la pubblicazione delle app mobili di Elettrondata: iscrizione, costi, verifiche d'identità, requisiti tecnici, revisione, commissioni, distribuzione riservata alle aziende clienti e percorso della prima pubblicazione.</p>
+<dl class="meta">
+<div><dt>Versione</dt><dd>1.0</dd></div>
+<div><dt>Data</dt><dd>10/12/2026</dd></div>
+<div><dt>Destinatari</dt><dd>Direzione e responsabili tecnici di Elettrondata</dd></div>
+<div><dt>Fonti consultate il</dt><dd>10/12/2026</dd></div>
+</dl>
+</header>
+
+<section class="capitolo" id="sintesi">
+<h2><span class="num">1</span>Il confronto in breve</h2>
+<p class="introduzione">Il capitolo riassume le differenze sostanziali tra Apple App Store e Google Play e il costo delle quote per il primo anno di pubblicazione su entrambi gli store. Le condizioni di dettaglio sono esposte nei capitoli 2 e 3, le modalità di distribuzione riservata alle aziende clienti nel capitolo 4.</p>
+<div class="cifre">
+<div class="cifra"><span class="valore">99 USD</span><span class="etichetta">Quota per anno di iscrizione all'Apple Developer Program, indicata in valuta locale durante l'iscrizione</span></div>
+<div class="cifra"><span class="valore">25 USD</span><span class="etichetta">Quota una tantum di registrazione a Google Play Console</span></div>
+<div class="cifra"><span class="valore">124 USD</span><span class="etichetta">Quote complessive del primo anno per entrambi gli store; dal secondo anno restano 99 USD annui</span></div>
+<div class="cifra"><span class="valore">D-U-N-S</span><span class="etichetta">Obbligatorio per iscriversi come organizzazione su entrambi gli store; il rilascio è gratuito</span></div>
+<div class="cifra"><span class="valore">90% entro 48 ore</span><span class="etichetta">Quota di richieste esaminate da App Review in meno di 48 ore, secondo Apple</span></div>
+<div class="cifra"><span class="valore">Fino a 7 giorni</span><span class="etichetta">Durata della revisione approfondita di Google Play per alcuni account, oltre nei casi eccezionali</span></div>
+</div>
+<div class="nota ok"><span class="nota-titolo">Indicazione per Elettrondata</span>
+<p>Per pubblicare con la ragione sociale come venditore occorre l'iscrizione come organizzazione su entrambi gli store, che richiede il numero D-U-N-S, un sito web pubblico sul dominio aziendale e un indirizzo email sullo stesso dominio. Il D-U-N-S è il primo elemento da procurare, perché è la voce con i tempi più lunghi.</p>
+<p>La scelta tra pubblicazione pubblica e distribuzione privata (capitolo 4) va fatta prima della prima pubblicazione: su entrambi gli store il passaggio da privato a pubblico, o viceversa, richiede di creare una nuova app.</p>
+</div>
+<h3>Tabella comparativa</h3>
+<div class="filtro"><label for="filtro-confronto">Filtra la tabella</label><input id="filtro-confronto" type="search" data-filtra="tabella-confronto" placeholder="Testo da cercare"></div>
+<div class="tabella"><table id="tabella-confronto"><thead><tr><th>Voce</th><th>Apple App Store</th><th>Google Play</th></tr></thead><tbody>
+<tr><td>Programma e console</td><td>Apple Developer Program; gestione delle app in App Store Connect</td><td>Account sviluppatore Google Play; gestione delle app in Play Console</td></tr>
+<tr><td>Tipi di iscrizione</td><td>Persona fisica (anche ditta individuale) oppure organizzazione con personalità giuridica</td><td>Account personale oppure account organizzazione</td></tr>
+<tr><td>Costo</td><td>99 USD per anno di iscrizione, in valuta locale durante l'iscrizione; IVA del Paese dove prevista</td><td>25 USD una tantum; carte prepagate non accettate; quota non rimborsata se le informazioni risultano non valide</td></tr>
+<tr><td>Rinnovo</td><td>Annuale; con l'iscrizione scaduta le app non sono più scaricabili</td><td>Non previsto</td></tr>
+<tr><td>Verifica d'identità dell'organizzazione</td><td>D-U-N-S, entità giuridica, potere di firma del richiedente, email sul dominio aziendale, sito web pubblico; eventuali documenti autenticati da notaio</td><td>D-U-N-S collegato al profilo pagamenti, con nome, indirizzo, telefono e sito web dell'organizzazione</td></tr>
+<tr><td>Dati pubblicati</td><td>Nome legale come venditore; contatti del trader nei 27 Paesi UE (Digital Services Act)</td><td>Nome legale, D-U-N-S, indirizzo legale, email e telefono dello sviluppatore (account organizzazione)</td></tr>
+<tr><td>Formato del pacchetto</td><td>Archivio dell'app firmato con certificato e provisioning profile di distribuzione, caricato con Xcode, Transporter, altool, App Store Connect API o Xcode Cloud</td><td>Android App Bundle (<code>.aab</code>), obbligatorio per le app nuove da agosto 2021; gli APK distribuiti sono firmati da Google con Play App Signing</td></tr>
+<tr><td>Requisiti tecnici attuali</td><td>Xcode 26 e SDK 26 dal 28 aprile 2026; destinazione minima iOS 13 dal 9 settembre 2026</td><td>Target API level 36 (Android 16) per app nuove e aggiornamenti dal 31 agosto 2026</td></tr>
+<tr><td>Revisione</td><td>App Review su ogni versione, compresi i test esterni TestFlight e le custom app</td><td>Revisione di conformità alle norme; più approfondita per alcuni account</td></tr>
+<tr><td>Tempi dichiarati</td><td>50% delle richieste in meno di 24 ore, 90% in meno di 48 ore</td><td>Tempo medio non pubblicato; fino a sette giorni o più, in casi eccezionali, per gli account soggetti a revisione approfondita</td></tr>
+<tr><td>Commissioni UE</td><td>Dal 1° ottobre 2026: 26% con Apple In-App Purchase; 15% con Small Business Program e per gli abbonamenti dopo il primo anno</td><td>Dal 30 giugno 2026: 10% più 5% di billing fee sul primo milione di USD annuo; oltre, dal 10% al 25% più 5% secondo il tipo di transazione</td></tr>
+<tr><td>Test</td><td>TestFlight: fino a 100 tester interni e 10.000 esterni per app; build valide 90 giorni</td><td>Test interno (fino a 100 tester), test chiuso, test aperto, condivisione interna delle app</td></tr>
+<tr><td>Obbligo di test prima della produzione</td><td>Nessun obbligo analogo nelle fonti consultate</td><td>Test chiuso con almeno 12 tester per 14 giorni per gli account personali creati dopo il 13 novembre 2023</td></tr>
+<tr><td>Dichiarazioni sulla privacy</td><td>Privacy nutrition label in App Store Connect, privacy manifest nell'app e negli SDK, URL dell'informativa obbligatorio</td><td>Modulo Data safety; informativa sulla privacy obbligatoria anche se l'app non raccoglie dati</td></tr>
+<tr><td>Distribuzione privata</td><td>Custom app tramite Apple Business o Apple School Manager; distribuzione unlisted tramite link diretto</td><td>App private in Managed Google Play, fino a 1.000 organizzazioni per app</td></tr>
+</tbody></table></div>
+<div class="riquadro">
+<h4>Costo del primo anno per pubblicare su entrambi gli store</h4>
+<div class="tabella"><table><thead><tr><th>Voce</th><th class="num">Primo anno</th><th class="num">Anni successivi</th></tr></thead><tbody>
+<tr><td>Apple Developer Program</td><td class="num">99 USD</td><td class="num">99 USD per anno</td></tr>
+<tr><td>Google Play Console</td><td class="num">25 USD</td><td class="num">Nessuna quota</td></tr>
+<tr><td>D-U-N-S Number</td><td class="num">Gratuito</td><td class="num">Nessuna quota</td></tr>
+<tr><td><strong>Totale delle quote</strong></td><td class="num"><strong>124 USD</strong></td><td class="num"><strong>99 USD per anno</strong></td></tr>
+</tbody></table></div>
+<ul>
+<li>Apple indica la quota in USD e mostra l'importo in valuta locale durante l'iscrizione; dove previsto si applica l'IVA del Paese. Né Apple né Google pubblicano, nelle pagine consultate, un importo in euro.</li>
+<li>Il totale non comprende gli strumenti di compilazione (macOS con Xcode, in locale o su servizi cloud), i dispositivi di prova e le commissioni sulle eventuali vendite tramite gli store.</li>
+<li>L'Apple Developer Enterprise Program (299 USD per anno) non è necessario: è riservato alla distribuzione interna ai dipendenti e non consente la distribuzione ai clienti.</li>
+</ul>
+</div>
+<p class="fonte">Fonte: Apple, «Apple Developer Program - Enrollment», <span class="url">https://developer.apple.com/programs/enroll/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Acquisto e attivazione», <span class="url">https://developer.apple.com/it/support/purchase-activation/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «D-U-N-S Number», <span class="url">https://developer.apple.com/support/D-U-N-S/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «App Review», <span class="url">https://developer.apple.com/distribute/app-review/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Upcoming Requirements», <span class="url">https://developer.apple.com/news/upcoming-requirements/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Changes for apps in the European Union», <span class="url">https://developer.apple.com/support/dma-and-apps-in-the-EU</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Get started with Play Console», <span class="url">https://support.google.com/googleplay/android-developer/answer/6112435</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Required information to create a Play Console developer account», <span class="url">https://support.google.com/googleplay/android-developer/answer/13628312</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Understand app publishing status», <span class="url">https://support.google.com/googleplay/android-developer/answer/9859751</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Service fees», <span class="url">https://support.google.com/googleplay/android-developer/answer/112622</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Meet Google Play's target API level requirement», <span class="url">https://developer.android.com/google/play/requirements/target-sdk</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="apple">
+<h2><span class="num">2</span>Apple: Apple Developer Program e App Store</h2>
+<p class="introduzione">Per pubblicare sull'App Store, usare TestFlight e accedere ad App Store Connect è necessaria l'iscrizione all'Apple Developer Program. Il capitolo descrive i programmi disponibili, i requisiti d'iscrizione, i costi, gli obblighi di metadati e privacy, i requisiti tecnici in vigore, la revisione, le commissioni e le regole dell'Unione europea.</p>
+
+<h3>Programmi disponibili</h3>
+<div class="tabella"><table><thead><tr><th>Programma</th><th>Costo</th><th>Destinatari</th><th>Note</th></tr></thead><tbody>
+<tr><td>Apple Developer Program</td><td>99 USD per anno di iscrizione</td><td>Persone fisiche e organizzazioni, in oltre 220 Paesi o regioni</td><td>Necessario per App Store, TestFlight e App Store Connect</td></tr>
+<tr><td>Apple Developer Enterprise Program</td><td>299 USD per anno di iscrizione</td><td>Organizzazioni con almeno 100 dipendenti</td><td>Solo distribuzione interna ai dipendenti; iscrizione solo via web; nuova verifica a ogni rinnovo</td></tr>
+<tr><td>Registrazione gratuita (Personal Team di Xcode)</td><td>Gratuita</td><td>Sviluppo e prova personale</td><td>Fino a 10 App ID e 3 dispositivi, 3 app per dispositivo; profili con scadenza a 7 giorni; nessun accesso a TestFlight, App Store Connect e App Store</td></tr>
+</tbody></table></div>
+
+<h3>Iscrizione come persona fisica</h3>
+<ul>
+<li>Servono un Apple Account con autenticazione a due fattori attiva e la maggiore età prevista nella propria regione; il D-U-N-S non è richiesto.</li>
+<li>Nome e cognome devono essere quelli legali, perché compaiono come venditore sull'App Store; alias, soprannomi o nomi aziendali nei campi del nome ritardano l'approvazione.</li>
+<li>Le caselle postali non sono accettate come indirizzo. In caso di pagamento con carta di credito, la carta deve essere intestata al richiedente; in caso contrario l'iscrizione è ritardata e viene richiesto un documento d'identità con fotografia.</li>
+<li>La persona fisica accetta il contratto di licenza e acquista l'iscrizione nel corso della procedura stessa.</li>
+</ul>
+
+<h3>Iscrizione come organizzazione</h3>
+<ul>
+<li>L'organizzazione deve essere un'entità giuridica in grado di stipulare contratti con Apple: non sono accettati DBA, nomi di fantasia, nomi commerciali o filiali. La ragione sociale compare come venditore sull'App Store.</li>
+<li>Chi iscrive l'organizzazione diventa Account Holder e deve avere il potere legale di vincolarla: titolare o fondatore, membro del gruppo dirigente, responsabile senior di progetto o dipendente con potere conferito da un dirigente. Se non è titolare o fondatore, deve indicare un referente che confermi il suo potere di firma.</li>
+<li>Servono un Apple Account con autenticazione a due fattori, un indirizzo email di lavoro sul dominio dell'organizzazione e un sito web pubblico e funzionante sullo stesso dominio; collegamenti a social network o pagine del registrar non sono accettati.</li>
+<li>Apple chiede la denominazione legale e il D-U-N-S e può richiedere documenti societari in copia autenticata da notaio.</li>
+<li>Il contratto di licenza si accetta e l'iscrizione si acquista solo dopo che Apple Developer Support ha verificato i dati e inviato un'email con i passi successivi. Apple non dichiara la durata di questa verifica.</li>
+<li>L'iscrizione è disponibile via web e tramite l'app Apple Developer; se la conferma dell'iscrizione non arriva entro 24 ore dall'acquisto, occorre contattare Apple indicando l'Enrollment ID.</li>
+</ul>
+<div class="nota attenzione"><span class="nota-titolo">Ruolo di Account Holder</span><p>Solo l'Account Holder rinnova l'iscrizione, accetta gli accordi legali per l'organizzazione, nomina i primi Admin e approva le modifiche bancarie. Occorre stabilire in anticipo quale persona con potere di firma assume il ruolo e quali collaboratori ricevono il ruolo Admin, in modo che l'operatività non dipenda da una sola persona.</p></div>
+
+<h3>D-U-N-S Number</h3>
+<ul>
+<li>Numero univoco di 9 cifre assegnato da Dun &amp; Bradstreet; obbligatorio per aziende e istituti di istruzione, facoltativo per gli enti governativi, non richiesto per le persone fisiche.</li>
+<li>Si verifica o si richiede gratuitamente tramite lo strumento di ricerca di Apple: <span class="url">https://developer.apple.com/enroll/duns-lookup/</span>.</li>
+<li>Dun &amp; Bradstreet può impiegare fino a 5 giorni lavorativi per assegnarlo e la procedura accelerata non riduce l'attesa; oltre due settimane occorre scrivere a Dun &amp; Bradstreet. Ricevuto il numero, Apple può impiegare fino a 2 giorni lavorativi per vederlo.</li>
+<li>Denominazione e indirizzo associati al D-U-N-S devono coincidere con quelli dichiarati ad Apple; l'indirizzo associato al D-U-N-S è anche quello mostrato ai clienti UE come indirizzo del trader.</li>
+</ul>
+
+<h3>Costo, rinnovo e scadenza</h3>
+<ul>
+<li>La quota è di 99 USD per anno di iscrizione. La pagina italiana di Apple indica «99 USD [...] eventualmente in valuta locale» e non riporta un importo in euro; l'importo in valuta locale è mostrato durante l'iscrizione e, dove previsto, si applica l'IVA del Paese.</li>
+<li>Con il rinnovo automatico, disponibile solo in alcune regioni, la quota è addebitata alla scadenza sulla carta predefinita dell'Apple Account. Il rinnovo manuale è possibile da 30 giorni prima della scadenza o in qualunque momento dopo. Rinnova solo l'Account Holder.</li>
+<li>Con l'iscrizione scaduta le app non sono più scaricabili, non si possono inviare app nuove o aggiornamenti e non si accede a Certificates, Identifiers &amp; Profiles; le app già installate continuano a funzionare. Dopo il rinnovo le app gratuite tornano disponibili entro 24 ore.</li>
+<li>Ogni membro del programma può registrare fino a 100 dispositivi di prova per famiglia di prodotto (iPhone, iPad, Mac e altre) per anno di iscrizione; disabilitare un dispositivo non libera posti.</li>
+</ul>
+
+<h3>Esenzione dalla quota</h3>
+<p>Possono chiedere l'esenzione organizzazioni non profit, istituzioni educative accreditate ed enti governativi che siano entità giuridiche e che non vendano app, acquisti in-app o altri beni e servizi digitali. L'idoneità va confermata a ogni rinnovo. L'esenzione non si applica a un'impresa commerciale come Elettrondata; la pagina ufficiale, inoltre, non elenca i Paesi idonei.</p>
+
+<h3>Servizi inclusi nell'iscrizione</h3>
+<p>L'iscrizione comprende 25 ore di calcolo al mese di Xcode Cloud, fino a 1 PB di spazio CloudKit per app, fino a 200 GB di Background Assets ospitati da Apple e 500.000 chiamate al mese a WeatherKit.</p>
+
+<h3>App Store Connect: ruoli e record dell'app</h3>
+<ul>
+<li>Ruoli del team: Account Holder, Admin, App Manager, Developer, Finance, Marketing, Sales, Customer Support. Certificates, Identifiers &amp; Profiles è riservato all'Account Holder e ai membri del team dell'organizzazione. La matrice dei permessi per singolo ruolo non è stata verificata in dettaglio.</li>
+<li>Il record dell'app si crea con il ruolo Account Holder, Admin o App Manager, indicando piattaforme, nome, lingua principale, bundle ID, SKU e accesso degli utenti. Nessuna app si può aggiungere finché l'Account Holder non ha firmato l'ultimo accordo nella sezione Business.</li>
+<li>Le build si caricano con Xcode, Transporter, altool, App Store Connect API (autenticazione JWT) o Xcode Cloud, con il ruolo Account Holder, Admin, App Manager o Developer. Una build è identificata da bundle ID, numero di versione e stringa di build.</li>
+</ul>
+<div class="filtro"><label for="filtro-metadati-apple">Filtra la tabella</label><input id="filtro-metadati-apple" type="search" data-filtra="tabella-metadati-apple" placeholder="Testo da cercare"></div>
+<div class="tabella"><table id="tabella-metadati-apple"><thead><tr><th>Campo</th><th>Limite o obbligo</th></tr></thead><tbody>
+<tr><td>Nome</td><td>Da 2 a 30 caratteri; un nome può essere usato per una sola app per localizzazione</td></tr>
+<tr><td>Sottotitolo</td><td>Massimo 30 caratteri</td></tr>
+<tr><td>Bundle ID</td><td>Coincide con quello del progetto Xcode; non modificabile dopo il caricamento di una build</td></tr>
+<tr><td>SKU</td><td>Identificativo interno, non visibile ai clienti, non modificabile</td></tr>
+<tr><td>URL dell'informativa sulla privacy</td><td>Obbligatorio per le app iOS e macOS</td></tr>
+<tr><td>Classificazione per età</td><td>Obbligatoria; vale per tutte le piattaforme</td></tr>
+<tr><td>Testo promozionale</td><td>Massimo 170 caratteri</td></tr>
+<tr><td>Descrizione</td><td>Obbligatoria, massimo 4.000 caratteri</td></tr>
+<tr><td>Parole chiave</td><td>Obbligatorie, fino a 100 byte, ciascuna di almeno 2 caratteri</td></tr>
+<tr><td>Support URL</td><td>Obbligatorio</td></tr>
+<tr><td>Marketing URL</td><td>Facoltativo</td></tr>
+<tr><td>Copyright</td><td>Obbligatorio</td></tr>
+<tr><td>Screenshot</td><td>Da 1 a 10 per dimensione di dispositivo, in JPEG o PNG, senza canale alfa né trasparenze; obbligatori per iPhone e, se l'app supporta iPadOS, per iPad 13 pollici. Se l'interfaccia è uguale su più dimensioni basta la risoluzione più alta richiesta: App Store Connect ridimensiona le immagini</td></tr>
+<tr><td>Anteprime video</td><td>Facoltative, fino a 3 per localizzazione e per dimensione di dispositivo</td></tr>
+<tr><td>Novità della versione</td><td>Massimo 4.000 caratteri; assente nella prima versione, obbligatorio nelle successive</td></tr>
+</tbody></table></div>
+
+<h3>Privacy, esportazione, classificazione per età e stato di trader</h3>
+<h4>Privacy nutrition label</h4>
+<p>Per inviare app nuove e aggiornamenti occorre dichiarare in App Store Connect le pratiche sulla privacy, comprese quelle dei componenti di terze parti (SDK, strumenti di analisi, reti pubblicitarie). Le dichiarazioni si aggiornano in qualsiasi momento senza inviare una nuova versione e le compilano Account Holder, Admin o App Manager. Le categorie di dati comprendono, tra le altre, Contact Info, Location, Identifiers, Usage Data e Diagnostics. Per Apple il tracciamento è il collegamento dei dati dell'app con dati di terzi a fini pubblicitari, oppure la loro condivisione con un data broker.</p>
+<h4>Privacy manifest</h4>
+<p>Il file <code>PrivacyInfo.xcprivacy</code> è una property list che dichiara i tipi di dati raccolti e le API con motivazione obbligatoria (required reason API); le chiavi principali sono <code>NSPrivacyTracking</code>, <code>NSPrivacyTrackingDomains</code>, <code>NSPrivacyCollectedDataTypes</code> e <code>NSPrivacyAccessedAPITypes</code>. Gli SDK dell'elenco pubblicato da Apple (per esempio Firebase, Alamofire, Flutter, OneSignal, SDWebImage) devono includere il manifest, e la firma se usati come dipendenze binarie. Le motivazioni approvate per le required reason API sono obbligatorie dal 1° maggio 2024. Xcode unisce i manifest in un rapporto utile per compilare la privacy nutrition label.</p>
+<h4>Conformità all'esportazione</h4>
+<p>Le app caricate su TestFlight o sull'App Store transitano da server negli Stati Uniti e, se distribuite fuori da Stati Uniti e Canada, sono soggette alle norme statunitensi sull'esportazione, ovunque abbia sede lo sviluppatore. Inserendo nell'<code>Info.plist</code> la chiave <code>ITSAppUsesNonExemptEncryption</code> con valore <code>NO</code>, quando l'app usa solo crittografia esente come HTTPS tramite <code>URLSession</code>, si evitano le domande a ogni invio. La valutazione dell'eventuale classificazione CCATS spetta allo sviluppatore.</p>
+<h4>Classificazione per età</h4>
+<p>Dal 24 luglio 2025 alle classi 4+ e 9+ si sono aggiunte le classi 13+, 16+ e 18+, con nuove domande obbligatorie su controlli nell'app, funzionalità, temi medici o di benessere e temi violenti. Le risposte andavano fornite entro il 31 gennaio 2026 per non interrompere l'invio degli aggiornamenti. Un'app senza classificazione non può essere pubblicata.</p>
+<h4>Stato di trader (Digital Services Act)</h4>
+<p>Gli articoli 30 e 31 del Digital Services Act obbligano Apple a verificare e mostrare i contatti dei trader che distribuiscono app sull'App Store UE. Lo stato va dichiarato anche da chi non distribuisce nell'UE; le organizzazioni mostrano l'indirizzo associato al D-U-N-S e inseriscono telefono ed email, verificati con l'autenticazione a due fattori, e caricano un documento aziendale che attesti nome e indirizzo. I dati compaiono sulla pagina prodotto nei 27 Paesi UE. La dichiarazione si compila in Business &gt; Agreements &gt; Compliance con il ruolo Account Holder o Admin. Dal 16 ottobre 2024 lo stato è richiesto per inviare aggiornamenti; dal 17 febbraio 2025 le app senza stato di trader sono rimosse dall'App Store UE. Un'impresa che distribuisce app ai propri clienti nell'ambito dell'attività professionale rientra di norma tra i trader: la valutazione spetta comunque allo sviluppatore.</p>
+
+<h3>Requisiti tecnici in vigore</h3>
+<div class="tabella"><table><thead><tr><th>In vigore dal</th><th>Requisito</th></tr></thead><tbody>
+<tr><td>28 aprile 2026</td><td>App compilate con Xcode 26 o successivo e con l'SDK di iOS 26, iPadOS 26, tvOS 26, visionOS 26 o watchOS 26</td></tr>
+<tr><td>9 settembre 2026</td><td>App iOS e iPadOS con destinazione minima iOS 13 o successiva</td></tr>
+</tbody></table></div>
+<p>La pagina dei requisiti in arrivo non annuncia, alla data di consultazione, requisiti successivi. Xcode è disponibile solo su macOS: la compilazione e il caricamento delle build richiedono quindi un Mac o un servizio di compilazione su macOS, trattati in documenti separati.</p>
+
+<h3>App Review</h3>
+<ul>
+<li>App Review lavora 24 ore su 24 ed esamina in genere almeno il 50% delle richieste in meno di 24 ore e il 90% in meno di 48 ore. Le app complesse o respinte più volte richiedono più tempo. Per circostanze eccezionali, come un difetto critico, si può chiedere una revisione accelerata.</li>
+<li>Una data di uscita futura rinvia la pubblicazione anche dopo l'approvazione; la comparsa su tutti gli storefront può richiedere fino a 24 ore.</li>
+<li>Le cause di rifiuto più comuni sono arresti anomali e difetti, collegamenti non funzionanti, contenuti segnaposto, informazioni incomplete, problemi nell'informativa sulla privacy, richieste di accesso ai dati poco chiare, screenshot non rappresentativi, app che riproducono un sito web, copie e invio da parte dell'entità sbagliata. In media oltre il 40% dei problemi irrisolti riguarda la linea guida 2.1 (completezza dell'app).</li>
+<li>Se l'app richiede l'accesso con credenziali occorre fornire un account demo valido e mantenere attivo il servizio di back-end; in alternativa, con l'approvazione preventiva di Apple, una modalità demo integrata che mostri tutte le funzioni.</li>
+<li>Per ogni invio respinto è ammesso un solo ricorso all'App Review Board. Gli aggiornamenti di sola correzione di app già pubblicate non sono bloccati per violazioni, salvo questioni legali o di sicurezza.</li>
+</ul>
+<p>Le App Review Guidelines risultano aggiornate al 16 ottobre 2026 e sono divise in cinque sezioni: Safety, Performance, Business, Design, Legal. Regole di particolare rilievo per Elettrondata:</p>
+<ul>
+<li><strong>2.1</strong>: le app inviate devono essere versioni finali, complete di metadati e di URL funzionanti.</li>
+<li><strong>4.2</strong>: l'app deve offrire funzionalità che vadano oltre un sito web reimpacchettato.</li>
+<li><strong>4.8</strong>: chi usa un accesso tramite servizi di terzi deve offrire un'alternativa equivalente che limiti i dati a nome ed email e consenta di nascondere l'email.</li>
+<li><strong>5.1.1(v)</strong>: se l'app consente di creare un account, deve consentirne anche la cancellazione dall'app.</li>
+<li><strong>5.4</strong>: le app VPN possono essere pubblicate solo da sviluppatori iscritti come organizzazione.</li>
+</ul>
+<details><summary>Statistiche di App Review per il 2025</summary>
+<div class="tabella"><table><thead><tr><th>Voce</th><th class="num">Valore</th></tr></thead><tbody>
+<tr><td>Invii esaminati</td><td class="num">9.100.620</td></tr>
+<tr><td>Invii respinti</td><td class="num">2.093.244</td></tr>
+<tr><td>Rifiuti per Performance</td><td class="num">1.354.418</td></tr>
+<tr><td>Rifiuti per Legal</td><td class="num">495.673</td></tr>
+<tr><td>Rifiuti per Design</td><td class="num">415.532</td></tr>
+<tr><td>Rifiuti per Business</td><td class="num">283.820</td></tr>
+<tr><td>Rifiuti per Safety</td><td class="num">151.159</td></tr>
+<tr><td>Invii approvati dopo un rifiuto</td><td class="num">387.087</td></tr>
+<tr><td>App rimosse dall'App Store</td><td class="num">166.899</td></tr>
+<tr><td>Account sviluppatore chiusi</td><td class="num">193.035</td></tr>
+</tbody></table></div>
+<p>Un invio può violare più sezioni, quindi i rifiuti per sezione non si sommano al totale degli invii respinti.</p>
+</details>
+
+<h3>Commissioni e Small Business Program</h3>
+<ul>
+<li>A livello globale la commissione sulla vendita di beni e servizi digitali tramite l'App Store è del 30%; scende al 15% per gli iscritti ad App Store Small Business Program, Video Partner Program, Mini Apps Partner Program o News Partner Program e per gli abbonamenti qualificati. Aliquote diverse si applicano in alcuni mercati, tra cui l'Unione europea.</li>
+<li>Abbonamenti a rinnovo automatico: nel primo anno di servizio di un abbonato lo sviluppatore riceve il 70% del prezzo al netto delle imposte, dopo un anno di servizio a pagamento l'85%; con lo Small Business Program sempre l'85%.</li>
+<li>Small Business Program: commissione del 15% per gli sviluppatori nuovi e per quelli che, insieme agli account associati, hanno avuto proventi non superiori a 1 milione di USD nell'anno solare precedente e in quello in corso. Superata la soglia si applica l'aliquota standard alle vendite successive. L'iscrizione è a cura dell'Account Holder, dopo l'accettazione del Paid Applications Agreement; il nuovo tasso decorre 15 giorni dopo la fine del mese fiscale dell'approvazione.</li>
+<li>Mini Apps Partner Program, annunciato il 13 novembre 2025: commissione del 15% sugli acquisti in-app qualificati nelle mini app realizzate con tecnologie web e ospitate in un'app nativa.</li>
+</ul>
+<div class="tabella"><table><thead><tr><th>Unione europea, dal 1° ottobre 2026</th><th class="num">Aliquota standard</th><th class="num">Aliquota ridotta</th></tr></thead><tbody>
+<tr><td>Vendite tramite Apple In-App Purchase</td><td class="num">26%</td><td class="num">15%</td></tr>
+<tr><td>Vendite con pagamento alternativo nell'app</td><td class="num">20%</td><td class="num">10%</td></tr>
+<tr><td>Offerte fuori dall'app tramite link (store services commission, vendite entro 7 giorni dal tocco sul link)</td><td class="num">15%</td><td class="num">10%</td></tr>
+<tr><td>App distribuite fuori dall'App Store: Core Technology Commission sulle transazioni digitali</td><td class="num">5%</td><td class="num">—</td></tr>
+</tbody></table></div>
+<p>L'aliquota ridotta si applica ai partecipanti a Small Business Program, Mini Apps Partner Program o Video Partner Program e agli abbonamenti dopo il primo anno. Le aliquote si calcolano sul prezzo pagato dal cliente. Per l'Italia valgono queste aliquote e non il 30% globale.</p>
+<div class="nota"><span class="nota-titolo">App per aziende clienti e acquisti in-app</span>
+<p>La linea guida 3.1.1 impone l'acquisto in-app per sbloccare funzioni o contenuti e vieta meccanismi propri come chiavi di licenza o codici QR. La linea guida 3.1.3(c) consente però alle app vendute direttamente a organizzazioni per i loro dipendenti di dare accesso a contenuti o abbonamenti già acquistati; le vendite a consumatori, singoli utenti o famiglie devono usare l'acquisto in-app. Un'app gratuita che dà accesso al servizio contrattualizzato da Elettrondata con i clienti, senza acquisti nell'app, rientra in questo caso e non genera commissioni.</p></div>
+
+<h3>Regole dell'Unione europea 2025-2026</h3>
+<ul>
+<li>Il Developer Program License Agreement aggiornato il 18 agosto 2026 introduce dal 1° ottobre 2026 un unico insieme di termini commerciali per le app distribuite nell'UE. La Core Technology Fee per installazione è sostituita dalla Core Technology Commission del 5%; sono eliminate la Initial Acquisition Fee e la Store Services Fee.</li>
+<li>Le app possono offrire pagamenti alternativi e link esterni accanto ad Apple In-App Purchase; la scelta delle opzioni di pagamento va mantenuta per 12 mesi. Le transazioni con pagamento alternativo si dichiarano mensilmente entro 15 giorni dalla fine del mese e le imposte sono a carico dello sviluppatore.</li>
+<li>Dal 1° ottobre 2026 l'Alternative Terms Addendum for Apps in the EU e lo StoreKit External Purchase Link Entitlement (EU) Addendum sono sostituiti dall'Attachment 14 del Developer Program License Agreement, che solo l'Account Holder può accettare. Il testo integrale dell'Attachment 14 non è stato esaminato.</li>
+<li>Tutela dei minori: nelle app della categoria Kids e per gli utenti sotto i 13 anni i link esterni agli acquisti sono vietati e i pagamenti alternativi richiedono un parental gate; tra 13 e 17 anni il parental gate è richiesto sia per i pagamenti alternativi sia per i link esterni.</li>
+<li>Marketplace alternativi e Web Distribution: requisiti, Notarization e commissioni sono trattati nel documento <code>installazione-fuori-store.html</code>.</li>
+</ul>
+
+<h3>TestFlight in sintesi</h3>
+<div class="griglia2">
+<div class="riquadro"><h4>Tester interni</h4><ul>
+<li>Fino a 100 membri del team con ruolo Account Holder, Admin, App Manager, Developer o Marketing.</li>
+<li>Accesso a tutte le build condivise, su un massimo di 30 dispositivi per tester.</li>
+<li>Le build caricate come «TestFlight Internal Only» si assegnano solo ai gruppi interni.</li>
+</ul></div>
+<div class="riquadro"><h4>Tester esterni</h4><ul>
+<li>Fino a 10.000 tester per app, invitati via email o con link pubblico, con limite configurabile e filtri per dispositivo e versione del sistema.</li>
+<li>La prima build va a TestFlight App Review; le successive della stessa versione possono non richiedere una revisione completa. Apple non dichiara un tempo medio per questa revisione.</li>
+<li>Una sola build per versione in revisione e al massimo sei invii in 24 ore. Per creare un gruppo esterno ne serve prima uno interno.</li>
+</ul></div>
+</div>
+<p>Ogni build resta disponibile per la prova per 90 giorni.</p>
+
+<h3>Siti e documentazione ufficiali</h3>
+<ul>
+<li>Apple Developer Programs: <span class="url">https://developer.apple.com/programs/</span></li>
+<li>App Store Connect: <span class="url">https://appstoreconnect.apple.com/</span></li>
+<li>Guida di App Store Connect: <span class="url">https://developer.apple.com/help/app-store-connect/</span></li>
+<li>Guida dell'account sviluppatore: <span class="url">https://developer.apple.com/help/account/</span></li>
+<li>App Review Guidelines: <span class="url">https://developer.apple.com/app-store/review/guidelines/</span></li>
+<li>Human Interface Guidelines: <span class="url">https://developer.apple.com/design/human-interface-guidelines/</span></li>
+<li>Documentazione tecnica: <span class="url">https://developer.apple.com/documentation/</span></li>
+<li>Accordi e condizioni: <span class="url">https://developer.apple.com/support/terms/</span></li>
+<li>Requisiti in arrivo: <span class="url">https://developer.apple.com/news/upcoming-requirements/</span></li>
+<li>Termini per le app nell'Unione europea: <span class="url">https://developer.apple.com/support/dma-and-apps-in-the-EU</span></li>
+</ul>
+<p class="fonte">Fonte: Apple, «Apple Developer Program - Enrollment», <span class="url">https://developer.apple.com/programs/enroll/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Program enrollment», <span class="url">https://developer.apple.com/help/account/membership/program-enrollment/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Acquisto e attivazione», <span class="url">https://developer.apple.com/it/support/purchase-activation/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «D-U-N-S Number», <span class="url">https://developer.apple.com/support/D-U-N-S/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Fee waivers», <span class="url">https://developer.apple.com/support/fee-waiver/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Renewal», <span class="url">https://developer.apple.com/help/account/membership/renewal/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple Developer Enterprise Program», <span class="url">https://developer.apple.com/programs/enterprise/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Choosing a Membership», <span class="url">https://developer.apple.com/support/compare-memberships/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Devices overview», <span class="url">https://developer.apple.com/help/account/devices/devices-overview/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Membership Details», <span class="url">https://developer.apple.com/programs/whats-included/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Program roles», <span class="url">https://developer.apple.com/help/account/access/roles/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Add a new app», <span class="url">https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Upload builds», <span class="url">https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «App information», <span class="url">https://developer.apple.com/help/app-store-connect/reference/app-information/app-information</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Platform version information», <span class="url">https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Screenshot specifications», <span class="url">https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «App Privacy Details on the App Store», <span class="url">https://developer.apple.com/app-store/app-privacy-details/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Privacy manifest files», <span class="url">https://developer.apple.com/documentation/bundleresources/privacy-manifest-files</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Third-party SDK requirements», <span class="url">https://developer.apple.com/support/third-party-SDK-requirements/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Complying with encryption export regulations», <span class="url">https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Updated age ratings in App Store Connect», <span class="url">https://developer.apple.com/news/?id=ks775ehf</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Manage European Union Digital Services Act trader requirements», <span class="url">https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Upcoming Requirements», <span class="url">https://developer.apple.com/news/upcoming-requirements/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «App Review», <span class="url">https://developer.apple.com/distribute/app-review/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «App Review Guidelines», <span class="url">https://developer.apple.com/app-store/review/guidelines/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «2025 App Store Transparency Report», <span class="url">https://www.apple.com/legal/app-store/transparency/2025/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Auto-renewable Subscriptions», <span class="url">https://developer.apple.com/app-store/subscriptions/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «App Store Small Business Program», <span class="url">https://developer.apple.com/app-store/small-business-program/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Introducing the App Store Mini Apps Partner Program», <span class="url">https://developer.apple.com/news/?id=xcz1s7cz</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Changes for apps in the European Union», <span class="url">https://developer.apple.com/support/dma-and-apps-in-the-EU</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple announces changes for apps in the European Union», <span class="url">https://www.apple.com/uk/newsroom/2026/08/apple-announces-changes-for-apps-in-the-european-union/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «TestFlight», <span class="url">https://developer.apple.com/testflight/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «TestFlight overview», <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Invite external testers», <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="google">
+<h2><span class="num">3</span>Google: Play Console e Google Play</h2>
+<p class="introduzione">Per pubblicare su Google Play occorre un account sviluppatore e la gestione delle app avviene in Play Console. Il capitolo descrive i tipi di account, la quota, le verifiche d'identità, l'obbligo di test per i nuovi account personali, il formato del pacchetto e la firma, i requisiti di target API level, i canali di test, la revisione, la scheda dello store, il modulo Data safety e le commissioni introdotte nel 2026.</p>
+
+<h3>Tipi di account</h3>
+<div class="griglia2">
+<div class="riquadro"><h4>Account personale</h4><ul>
+<li>Indicato per studenti, hobbisti e sviluppatori amatoriali.</li>
+<li>Richiede nome sviluppatore, nome e indirizzo legali, email e telefono di contatto verificati con codice monouso, email pubblica e dichiarazione di trader.</li>
+<li>Su Google Play sono pubblicati nome legale, Paese ed email; in caso di monetizzazione anche l'indirizzo completo.</li>
+<li>I nuovi account personali devono dimostrare, con l'app Play Console, di disporre di un dispositivo Android reale non rooted con Android 10 o successivo.</li>
+</ul></div>
+<div class="riquadro"><h4>Account organizzazione</h4><ul>
+<li>Indicato per attività commerciali, industriali, professionali o governative.</li>
+<li>Richiede il D-U-N-S, collegato al profilo pagamenti Google con nome, indirizzo, telefono e sito web dell'organizzazione.</li>
+<li>Su Google Play sono pubblicati nome legale, D-U-N-S, indirizzo legale, email e telefono dello sviluppatore.</li>
+<li>Obbligatorio per servizi finanziari, app sanitarie, app autorizzate alla classe <code>VpnService</code> e app governative.</li>
+</ul></div>
+</div>
+<p>I due tipi di account hanno accesso alle stesse funzionalità di base e possono monetizzare con un profilo pagamenti. Per Elettrondata l'account organizzazione è la scelta coerente con la natura dell'attività.</p>
+
+<h3>Quota e registrazione</h3>
+<ul>
+<li>Quota di registrazione una tantum di 25 USD; le carte prepagate non sono accettate.</li>
+<li>Google può richiedere un documento d'identità valido e una carta di credito intestati al nome legale del richiedente; se le informazioni risultano non valide la quota non è rimborsata. L'età minima per registrarsi è 18 anni.</li>
+<li>L'elaborazione della registrazione può richiedere fino a 48 ore.</li>
+<li>Il D-U-N-S è gratuito e, secondo Google, il rilascio può richiedere fino a 30 giorni; la FAQ della Android developer verification indica fino a 28 giorni. Senza un D-U-N-S valido l'account organizzazione non si può creare. Google avverte che esistono servizi di terzi che chiedono compensi per questa pratica gratuita.</li>
+</ul>
+
+<h3>Dichiarazione di trader e Google Play come marketplace online</h3>
+<ul>
+<li>Tutti gli account attivi, ovunque distribuiscano, devono dichiarare in Play Console lo stato di trader o non-trader secondo le norme di SEE e Regno Unito: i nuovi account alla creazione, quelli esistenti entro il 1° febbraio 2027. In mancanza della dichiarazione si rischiano il blocco degli aggiornamenti e la rimozione globale da Google Play.</li>
+<li>Il trader autocertifica la conformità alle norme e fornisce il collegamento ai termini di servizio di ogni app.</li>
+<li>Dal 1° marzo 2027 Google Play adotta il modello di marketplace online in SEE e Regno Unito: gli utenti di tutto il mondo vedranno i contatti del trader, il D-U-N-S e i termini di servizio; gli utenti di SEE e Regno Unito vedranno il nome dello sviluppatore al posto di Google nel campo «Offered by».</li>
+<li>Una falsa dichiarazione di non-trader viola la direttiva UE sulle pratiche commerciali sleali; un'impresa che monetizza deve dichiararsi trader.</li>
+</ul>
+
+<h3>Obbligo di test chiuso per i nuovi account personali</h3>
+<p>Gli account personali creati dopo il 13 novembre 2023 devono eseguire un test chiuso con almeno 12 tester iscritti senza interruzioni per almeno 14 giorni prima di chiedere l'accesso alla produzione, anche per la pre-registrazione. La richiesta si presenta dalla Dashboard di Play Console e comprende un questionario su test svolto, app e prontezza alla produzione; la revisione richiede di norma sette giorni o meno, talvolta di più.</p>
+<div class="nota"><span class="nota-titolo">Account organizzazione</span><p>Le pagine ufficiali consultate riferiscono l'obbligo solo agli account personali e non menzionano gli account organizzazione. L'esenzione dell'account organizzazione è quindi dedotta, non affermata in modo esplicito da Google.</p></div>
+
+<h3>Android App Bundle e Play App Signing</h3>
+<ul>
+<li>Da agosto 2021 le app nuove devono essere pubblicate in formato Android App Bundle (<code>.aab</code>); da giugno 2023 l'obbligo vale anche per le app TV. Gli App Bundle non supportano i file di espansione <code>.obb</code>.</li>
+<li>Play App Signing è obbligatorio per la distribuzione su Google Play; le app create prima di agosto 2021 possono continuare con APK firmati in proprio.</li>
+<li>Lo sviluppatore firma il bundle con la chiave di caricamento (upload key, RSA di almeno 2048 bit, in un keystore <code>.jks</code> o <code>.keystore</code>); Google firma gli APK distribuiti con la chiave di firma dell'app. Se la chiave di caricamento è persa o compromessa se ne può chiedere il reset; una chiave di firma gestita in proprio e persa non è recuperabile.</li>
+<li>Le app nuove sono iscritte automaticamente alla firma ibrida quantum-ready: una chiave RSA 4096 bit e una chiave post-quantistica ML-DSA-65 verificate da Android 17 in poi, più una chiave classica separata per Android 16 e precedenti. Le impronte (fingerprint) di tutte e tre le chiavi vanno registrate presso i fornitori di API che le richiedono, come Google Maps o i servizi OAuth.</li>
+<li>Una chiave di firma gestita in proprio deve avere validità successiva al 22 ottobre 2033; si raccomandano almeno 25 anni. Il valore massimo di <code>versionCode</code> accettato è 2.100.000.000.</li>
+</ul>
+<div class="nota rischio"><span class="nota-titolo">Custodia del keystore</span><p>Il keystore della chiave di caricamento e le relative password vanno conservati in un archivio protetto dell'azienda, con copia di riserva, e mai nel repository del codice. La perdita della chiave di caricamento blocca i rilasci fino al completamento del reset.</p></div>
+
+<h3>Target API level e scadenze</h3>
+<div class="tabella"><table><thead><tr><th>Scadenza</th><th>Requisito</th></tr></thead><tbody>
+<tr><td>31 agosto 2025</td><td>App nuove e aggiornamenti: Android 15 (API 35); Wear OS, Android TV e Android Automotive OS: Android 14 (API 34)</td></tr>
+<tr><td>31 agosto 2026</td><td>App nuove e aggiornamenti: Android 16 (API 36); Wear OS e Android Automotive OS: Android 15 (API 35); Android TV e Android XR: Android 14 (API 34). La proroga, richiedibile fino al 1° novembre 2026, è scaduta</td></tr>
+<tr><td>App esistenti</td><td>Almeno Android 15 (API 35) per restare disponibili ai nuovi utenti con versioni di Android più recenti</td></tr>
+<tr><td>Esenzione</td><td>App permanentemente private, riservate agli utenti di una specifica organizzazione</td></tr>
+</tbody></table></div>
+<p>Per Android TV la pagina ufficiale riporta valori non coerenti tra loro (API 33 in una sezione, API 34 nella tabella); il dato va verificato al momento dell'eventuale pubblicazione di un'app TV.</p>
+
+<h3>Dimensioni massime</h3>
+<div class="tabella"><table><thead><tr><th>Elemento</th><th class="num">Limite (download compresso)</th></tr></thead><tbody>
+<tr><td>Modulo base</td><td class="num">500 MB</td></tr>
+<tr><td>Ogni modulo di funzionalità</td><td class="num">500 MB</td></tr>
+<tr><td>Ogni asset pack</td><td class="num">1,5 GB</td></tr>
+<tr><td>Totale di moduli e asset pack install-time</td><td class="num">4 GB</td></tr>
+<tr><td>Asset pack on-demand e fast-follow</td><td class="num">30 GB</td></tr>
+<tr><td>Massimo complessivo per app</td><td class="num">34 GB</td></tr>
+<tr><td>App ancora pubblicate come APK</td><td class="num">100 MB</td></tr>
+</tbody></table></div>
+<p>Oltre i 200 MB chi installa con rete mobile riceve un avviso non bloccante; le app oltre 1 GB devono avere <code>minSdk</code> 21 o superiore.</p>
+
+<h3>Canali di test</h3>
+<div class="tabella"><table><thead><tr><th>Canale</th><th>Tester</th><th>Caratteristiche</th></tr></thead><tbody>
+<tr><td>Test interno</td><td>Fino a 100 per app, tramite elenco di email</td><td>Release disponibile in pochi minuti, anche prima di completare la configurazione dell'app; può non essere sottoposta alle revisioni standard; esclusa dal modulo Data safety; app a pagamento gratuite per i tester</td></tr>
+<tr><td>Test chiuso</td><td>Elenchi di email o Google Groups: fino a 200 elenchi per account, 50 per canale, 2.000 tester per elenco; Google Groups senza limiti di dimensione</td><td>Più canali chiusi possibili; i canali aggiuntivi non supportano il targeting aziendale per le app private né il targeting per Paese</td></tr>
+<tr><td>Test aperto</td><td>Illimitati, oppure limite di almeno 1.000</td><td>Versione visibile su Google Play; un solo test aperto alla volta; i tester non lasciano recensioni pubbliche</td></tr>
+<tr><td>Condivisione interna delle app</td><td>Fino a 100 utenti per collegamento</td><td>Collegamenti univoci che scadono 60 giorni dopo il caricamento</td></tr>
+</tbody></table></div>
+
+<h3>Revisione e pubblicazione</h3>
+<ul>
+<li>Google non pubblica un tempo medio di revisione. Per alcuni account la revisione è più approfondita e può durare fino a sette giorni o più in casi eccezionali.</li>
+<li>Con la pubblicazione standard le modifiche approvate sono pubblicate appena possibile; con la pubblicazione gestita (managed publishing) lo sviluppatore decide quando renderle visibili.</li>
+<li>Stati principali: bozza (Draft), in revisione (In review), aggiornamento respinto (Update rejected), app respinta (App rejected, per la prima pubblicazione), produzione. In caso di rifiuto si corregge e si reinvia, oppure si presenta ricorso.</li>
+</ul>
+
+<h3>Scheda dello store</h3>
+<div class="tabella"><table><thead><tr><th>Elemento</th><th>Requisito</th></tr></thead><tbody>
+<tr><td>Nome dell'app</td><td>Massimo 30 caratteri</td></tr>
+<tr><td>Descrizione breve</td><td>Massimo 80 caratteri</td></tr>
+<tr><td>Descrizione completa</td><td>Massimo 4.000 caratteri</td></tr>
+<tr><td>Icona</td><td>Obbligatoria: PNG a 32 bit con canale alfa, 512 × 512 pixel, massimo 1.024 KB</td></tr>
+<tr><td>Immagine in evidenza (feature graphic)</td><td>Obbligatoria: JPEG o PNG a 24 bit senza canale alfa, 1.024 × 500 pixel</td></tr>
+<tr><td>Screenshot</td><td>Almeno 2 complessivi; per il telefono da 2 a 8, PNG o JPEG fino a 8 MB, lati tra 320 e 3.840 pixel, lato maggiore non oltre 2,3 volte il minore, formato 9:16 o 16:9</td></tr>
+<tr><td>Screenshot per le raccomandazioni</td><td>Per essere idonee alle raccomandazioni, le app forniscono almeno 4 screenshot da almeno 1.080 pixel (1.080 × 1.920 verticali o 1.920 × 1.080 orizzontali)</td></tr>
+<tr><td>Nome di pacchetto</td><td>Univoco e permanente: non si può eliminare né riutilizzare</td></tr>
+</tbody></table></div>
+
+<h3>Data safety</h3>
+<p>Ogni app pubblicata su Google Play, compresi i canali di test chiuso e aperto, deve compilare il modulo Data safety nella sezione «Contenuti dell'app» di Play Console. Il modulo copre anche i dati raccolti da SDK e librerie di terze parti e richiede un'informativa sulla privacy anche se l'app non raccoglie dati. Sono esenti le app presenti solo nel test interno, le app private e i servizi di sistema. Google verifica le dichiarazioni in fase di revisione e può intervenire in caso di discrepanze.</p>
+
+<h3>Commissioni e novità 2025-2026</h3>
+<p>Dal 30 giugno 2026 nel SEE (e quindi in Italia), nel Regno Unito e negli Stati Uniti, e dal 30 settembre 2026 in Australia e Giappone, Google separa la commissione di servizio (service fee) dalla commissione di fatturazione (billing fee).</p>
+<div class="tabella"><table><thead><tr><th>Tipo di transazione</th><th class="num">Aliquota standard</th><th class="num">Con Apps Experience Program o Play Games Level Up</th></tr></thead><tbody>
+<tr><td>Primo milione di USD di ricavi annui</td><td class="num">10% + 5%</td><td class="num">10% + 5%</td></tr>
+<tr><td>Abbonamenti a rinnovo automatico</td><td class="num">10% + 5%</td><td class="num">10% + 5%</td></tr>
+<tr><td>Altre transazioni da nuove installazioni</td><td class="num">20% + 5%</td><td class="num">15% + 5%</td></tr>
+<tr><td>Altre transazioni da installazioni esistenti</td><td class="num">25% + 5% (20% con link web esterni)</td><td class="num">20% + 5% (15% con link esterni)</td></tr>
+</tbody></table></div>
+<ul>
+<li>La billing fee del 5% si applica solo agli acquisti con Google Play Billing e al primo acquisto di un'app a pagamento; le transazioni con fatturazione alternativa o link web esterni non la pagano.</li>
+<li>Un'installazione è «nuova» se la prima installazione o il primo aggiornamento da Google Play è avvenuto dalla data di avvio regionale in poi.</li>
+<li>Nei mercati non ancora passati alla nuova struttura resta il livello del 15% sul primo milione di USD (30% oltre), che richiede l'iscrizione con un Account Group di tutti gli account associati; le fonti consultate non precisano se, nella nuova struttura, la riduzione sul primo milione richieda la stessa iscrizione.</li>
+<li>Billing choice program, nel SEE e nel Regno Unito dal 30 giugno 2026: accanto a Google Play Billing si può offrire una fatturazione alternativa (abbonamenti 10%, nuove installazioni 20%, installazioni esistenti 25%) o link web esterni (abbonamenti 10%, altre transazioni 20%, 10% sul primo milione di USD); le transazioni vanno comunicate a Google entro 24 ore tramite le API.</li>
+<li>External offers program per il SEE, dal 4 giugno 2026: per indirizzare gli utenti a offerte esterne o al download di app fuori da Play; richiede la registrazione come impresa. Commissione di acquisizione iniziale 0%, commissione continuativa del 10% sugli abbonamenti e del 20% sulle altre offerte digitali (15% con i programmi Apps &amp; Games, 10% sul primo milione di USD) e 1,20 euro per ogni installazione da link a download esterno.</li>
+<li>Apps Experience Program: programma volontario con commissioni ridotte per le app conformi alle relative linee guida; iscrizione in Play Console dal 1° settembre 2026, con validazione di Google Play; disponibile dal 30 settembre 2026.</li>
+<li>Il 23 luglio 2026 la Commissione europea ha sanzionato Google con 430 milioni di euro per la violazione dell'obbligo del Digital Markets Act di consentire agli sviluppatori di indirizzare gratuitamente gli utenti verso offerte alternative, e ha ordinato di far cessare la non conformità. Le condizioni di steering nel SEE possono quindi cambiare ancora; non è stato verificato se Google abbia presentato ricorso.</li>
+<li>Negli Stati Uniti, dopo il caso Epic v. Google, dal 29 ottobre 2025 Google non impone più Google Play Billing agli utenti statunitensi di telefoni e tablet; il 4 marzo 2026 Google ed Epic hanno firmato un nuovo accordo, la cui approvazione da parte del tribunale non è stata verificata.</li>
+</ul>
+<div class="nota"><span class="nota-titolo">App per aziende clienti e Google Play Billing</span><p>Le norme sui pagamenti di Google Play consentono a qualsiasi app di essere consumption-only, anche se fa parte di un servizio a pagamento: l'utente accede con le proprie credenziali a contenuti acquistati altrove, purché nell'app non si possa acquistare alcun prodotto o servizio. Un'app gratuita che dà accesso al servizio contrattualizzato da Elettrondata con i clienti, senza acquisti nell'app e senza inviti all'acquisto, non genera commissioni.</p></div>
+
+<h3>Android developer verification</h3>
+<ul>
+<li>Dal 30 settembre 2026 i dispositivi Android certificati con Android 8 (API 26) o superiore in Brasile, Indonesia, Singapore e Thailandia installano dagli store aderenti solo app di sviluppatori verificati; l'estensione globale, e quindi all'Italia, è prevista nel 2027. Google Play registra automaticamente le app che distribuisce.</li>
+<li>Per chi distribuisce fuori da Google Play esiste l'Android Developer Console: l'account Full Distribution costa 25 USD; l'account Limited Distribution è gratuito e limitato a 50 dispositivi. Le installazioni tramite ADB non richiedono verifica.</li>
+<li>Le app private su dispositivi certificati non gestiti devono essere registrate a un'identità verificata; sono esenti le app su dispositivi completamente gestiti o nei profili di lavoro (Android Enterprise tramite EMM). La registrazione di un'organizzazione richiede email sul dominio aziendale (gli indirizzi <code>@gmail.com</code> sono bloccati), D-U-N-S, impronta SHA-256 della chiave di firma e pagamento di 25 USD.</li>
+</ul>
+
+<h3>Siti e documentazione ufficiali</h3>
+<ul>
+<li>Play Console: <span class="url">https://play.google.com/console</span></li>
+<li>Registrazione a Play Console: <span class="url">https://play.google.com/console/signup</span></li>
+<li>Guida di Play Console: <span class="url">https://support.google.com/googleplay/android-developer</span></li>
+<li>Documentazione sulla distribuzione: <span class="url">https://developer.android.com/distribute</span></li>
+<li>Norme del programma per gli sviluppatori: <span class="url">https://play.google/developer-content-policy/</span></li>
+<li>Android Developer Console: <span class="url">https://android.google.com/developerconsole</span></li>
+<li>Android developer verification: <span class="url">https://developer.android.com/developer-verification</span></li>
+</ul>
+<p class="fonte">Fonte: Google, «Choose a developer account type», <span class="url">https://support.google.com/googleplay/android-developer/answer/13634885</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Get started with Play Console», <span class="url">https://support.google.com/googleplay/android-developer/answer/6112435</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Required information to create a Play Console developer account», <span class="url">https://support.google.com/googleplay/android-developer/answer/13628312</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Verify that you have access to an Android mobile device», <span class="url">https://support.google.com/googleplay/android-developer/answer/14316361</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «App testing requirements for new personal developer accounts», <span class="url">https://support.google.com/googleplay/android-developer/answer/14151465</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Trader status declaration», <span class="url">https://support.google.com/googleplay/android-developer/answer/17594752</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «About Android App Bundles», <span class="url">https://developer.android.com/guide/app-bundle</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Sign your app», <span class="url">https://developer.android.com/studio/publish/app-signing</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Use Play App Signing», <span class="url">https://support.google.com/googleplay/android-developer/answer/9842756</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Create and set up your app», <span class="url">https://support.google.com/googleplay/android-developer/answer/9859152</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Target API level requirements for Google Play apps», <span class="url">https://support.google.com/googleplay/android-developer/answer/11926878</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Meet Google Play's target API level requirement», <span class="url">https://developer.android.com/google/play/requirements/target-sdk</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Optimize your app's size and stay within Google Play app size limits», <span class="url">https://support.google.com/googleplay/android-developer/answer/9859372</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Set up an open, closed, or internal test», <span class="url">https://support.google.com/googleplay/android-developer/answer/9845334</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Share app bundles and APKs internally», <span class="url">https://support.google.com/googleplay/android-developer/answer/9844679</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Understand app publishing status», <span class="url">https://support.google.com/googleplay/android-developer/answer/9859751</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Add preview assets to showcase your app», <span class="url">https://support.google.com/googleplay/android-developer/answer/9866151</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Provide information for Google Play's Data safety section», <span class="url">https://support.google.com/googleplay/android-developer/answer/10787469</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Service fees», <span class="url">https://support.google.com/googleplay/android-developer/answer/112622</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Understanding Google Play's 15% service fee tier», <span class="url">https://support.google.com/googleplay/android-developer/answer/10632485</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Expanded billing choice and lower fees on Google Play», <span class="url">https://android-developers.googleblog.com/2026/06/play-expanded-billing.html</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Billing choice program», <span class="url">https://support.google.com/googleplay/android-developer/answer/17161464</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «External offers program for the EEA», <span class="url">https://support.google.com/googleplay/android-developer/answer/14372887</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Apps Experience Program», <span class="url">https://developer.android.com/distribute/aep</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «An update regarding Google Play's policies for developers serving users in the US», <span class="url">https://support.google.com/googleplay/android-developer/answer/15582165</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Understanding Google Play's Payments policy», <span class="url">https://support.google.com/googleplay/android-developer/answer/10281818</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android developer verification», <span class="url">https://developer.android.com/developer-verification</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android developer verification FAQ», <span class="url">https://developer.android.com/developer-verification/guides/faq</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android developer verification for private apps», <span class="url">https://support.google.com/work/android/answer/17266330</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Commissione europea, «Commission fines Google EUR 890 million for breaches of the Digital Markets Act», <span class="url">https://digital-markets-act.ec.europa.eu/commission-fines-google-eur890-million-breaches-digital-markets-act-2026-07-23_en</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="aziendale">
+<h2><span class="num">4</span>Distribuzione privata alle aziende clienti</h2>
+<p class="introduzione">Entrambi gli store consentono di distribuire un'app soltanto a organizzazioni determinate, senza renderla visibile al pubblico. Per un fornitore B2B come Elettrondata queste modalità permettono di consegnare le app ai dispositivi dei clienti tramite i loro sistemi di gestione dei dispositivi, mantenendo la revisione e gli aggiornamenti degli store.</p>
+
+<h3>Apple: Apple Business (già Apple Business Manager) e app personalizzate</h3>
+<ul>
+<li>Il 25 marzo 2026 Apple ha annunciato Apple Business, servizio gratuito disponibile dal 15 aprile 2026 in oltre 200 Paesi e regioni, che sostituisce Apple Business Manager e Apple Business Connect. Comprende la gestione dei dispositivi integrata con configurazione zero-touch, i Managed Apple Account, gruppi e ruoli personalizzati, l'acquisizione e la distribuzione di app dall'App Store e una Admin API. Portale: <span class="url">https://business.apple.com/</span>.</li>
+<li>Una custom app è un'app creata per una specifica organizzazione; lo sviluppatore mantiene il codice e la proprietà intellettuale. In App Store Connect, in Pricing and Availability, si sceglie la distribuzione privata e si indicano uno o più Organization ID dei clienti, oppure l'Apple Account di acquisto in volume per chi usa ancora il vecchio Volume Purchase Program.</li>
+<li>Il cliente trova l'Organization ID in Apple Business, in Settings &gt; Organization; in Apple School Manager nelle informazioni di registrazione. L'app compare nella sezione Custom Apps del suo account e il cliente la distribuisce tramite MDM o codici di riscatto.</li>
+<li>Le custom app passano da App Review; se trattano dati sensibili occorre fornire dati di esempio e credenziali. Il metodo di distribuzione non è modificabile dopo l'approvazione: il passaggio da privato a pubblico, o viceversa, richiede un nuovo record e un nuovo invio.</li>
+<li>Sulla vendita di custom app tramite Custom App Distribution lo Schedule 3 del Developer Program License Agreement prevede una commissione del 30%; le fonti consultate non chiariscono se alle vendite nell'UE si applichino invece le aliquote dei termini UE. Un'app privata gratuita, con il servizio regolato dal contratto, non genera commissioni.</li>
+<li>Tutte le app pubbliche sono acquistabili in volume, allo stesso prezzo, in Apple Business e Apple School Manager; prima dell'approvazione si può offrire alle istituzioni educative uno sconto del 50% per acquisti di almeno 20 unità.</li>
+</ul>
+<h4>Distribuzione unlisted</h4>
+<p>Un'app unlisted è raggiungibile sull'App Store solo tramite collegamento diretto e non compare in categorie, classifiche, ricerche o raccomandazioni; è accessibile anche da Apple Business e Apple School Manager, su dispositivi gestiti e non gestiti. La si richiede con l'apposito modulo per un'app già pubblicata o inviata come versione finale; le app in beta sono respinte. Chiunque abbia il collegamento può scaricarla, quindi Apple consiglia un controllo d'accesso nell'app. Un'app privata va ricreata come pubblica, con un nuovo record, prima della richiesta.</p>
+<h4>Apple Developer Enterprise Program</h4>
+<p>Il programma (299 USD per anno, almeno 100 dipendenti) è riservato alla distribuzione interna di app proprietarie ai dipendenti dell'organizzazione iscritta, tramite sistemi interni sicuri o MDM. Non è uno strumento per distribuire app ai clienti: per le aziende clienti si usano le custom app o la distribuzione unlisted.</p>
+
+<h3>Google: Managed Google Play e app private</h3>
+<ul>
+<li>Da Play Console si attiva Managed Google Play nelle impostazioni avanzate dell'app e si aggiungono gli Organization ID dei clienti, fino a 1.000 organizzazioni per app. L'app è visibile solo a quelle organizzazioni e diventa distribuibile dalla console EMM del cliente in pochi minuti. Bastano un App Bundle o un APK e un titolo.</li>
+<li>Uno sviluppatore terzo pubblica per un cliente usando l'Organization ID ricevuto dal cliente. Un'app resa privata non può diventare pubblica: occorre una nuova app con un nome di pacchetto diverso.</li>
+<li>Le app permanentemente private sono esenti dal requisito di target API level e dal modulo Data safety.</li>
+<li>La Google Play Custom App Publishing API consente a EMM, sviluppatori terzi e organizzazioni di pubblicare app private per un singolo cliente aziendale; le app pubblicate con questa API non possono mai diventare pubbliche.</li>
+<li>Il cliente che usa Google Workspace può pubblicare app private anche dalla propria Google Admin console, senza la quota di 25 USD, fino a 15 app al giorno, con approvazione automatica e distribuzione di norma entro 10 minuti; queste app non possono essere a pagamento e valgono solo per i dispositivi con gestione degli endpoint Google Basic o Advanced. È una modalità pensata per le app del cliente stesso, non per un fornitore.</li>
+<li>Le app private self-hosted si installano solo in modalità device owner o profile owner.</li>
+</ul>
+
+<h3>Confronto delle modalità di distribuzione</h3>
+<div class="tabella"><table><thead><tr><th>Modalità</th><th>Visibilità</th><th>Requisiti per il cliente</th><th>Reversibilità</th></tr></thead><tbody>
+<tr><td>App pubblica (entrambi gli store)</td><td>Tutti gli utenti dello store</td><td>Nessuno; credenziali fornite da Elettrondata</td><td>—</td></tr>
+<tr><td>App unlisted (Apple)</td><td>Solo chi ha il collegamento diretto</td><td>Nessuno; controllo d'accesso nell'app consigliato</td><td>Un'app privata va ricreata come pubblica prima della richiesta</td></tr>
+<tr><td>Custom app (Apple)</td><td>Solo le organizzazioni indicate tramite Organization ID</td><td>Account Apple Business o Apple School Manager; MDM o codici di riscatto</td><td>Irreversibile: serve un nuovo record</td></tr>
+<tr><td>App privata in Managed Google Play</td><td>Solo le organizzazioni indicate, fino a 1.000 per app</td><td>Managed Google Play collegato a un EMM (Android Enterprise)</td><td>Irreversibile: serve un nuovo nome di pacchetto</td></tr>
+<tr><td>Apple Developer Enterprise Program</td><td>Solo i dipendenti dell'organizzazione iscritta</td><td>Non applicabile ai clienti</td><td>—</td></tr>
+</tbody></table></div>
+
+<h3>Quando convengono per Elettrondata</h3>
+<div class="griglia2">
+<div class="riquadro"><h4>Distribuzione privata</h4><ul>
+<li>Il cliente dispone di Apple Business e di Managed Google Play con un sistema MDM o EMM e vuole installare l'app sui propri dispositivi senza intervento degli utenti.</li>
+<li>L'app non deve comparire nelle ricerche pubbliche, per esempio perché espone funzioni d'impianto o il marchio del cliente.</li>
+<li>Una sola app può essere assegnata a più organizzazioni (fino a 1.000 su Google Play): conviene un'unica app privata comune, configurata per cliente al primo accesso, anziché un'app per ogni cliente, che moltiplicherebbe revisioni e aggiornamenti.</li>
+<li>Su Google Play l'app privata è esente dal target API level e dal modulo Data safety, riducendo gli adempimenti.</li>
+</ul></div>
+<div class="riquadro"><h4>Pubblicazione pubblica o unlisted</h4><ul>
+<li>I clienti non dispongono di sistemi di gestione dei dispositivi o gli utenti usano dispositivi personali.</li>
+<li>L'app è unica per tutti i clienti e l'accesso è regolato dalle credenziali rilasciate da Elettrondata; su Apple la distribuzione unlisted evita la visibilità nelle ricerche.</li>
+<li>Va fornito ai revisori un account demo funzionante, con il servizio di back-end attivo.</li>
+<li>L'app deve consentire la cancellazione dell'account se ne consente la creazione (linea guida 5.1.1(v)).</li>
+</ul></div>
+</div>
+<div class="nota attenzione"><span class="nota-titolo">Decisione da prendere prima della prima pubblicazione</span><p>Su entrambi gli store la distribuzione privata non è convertibile in pubblica, né viceversa, senza creare una nuova app; su Google Play il nome di pacchetto non è riutilizzabile. La modalità va quindi decisa per ciascuna app prima del primo invio, verificando con i clienti principali se dispongono di Apple Business e di un EMM compatibile con Managed Google Play.</p></div>
+<p class="fonte">Fonte: Apple, «Introducing Apple Business», <span class="url">https://www.apple.com/au/newsroom/2026/03/introducing-apple-business/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Distributing Apps on Apple Business and Apple School Manager», <span class="url">https://developer.apple.com/custom-apps/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Set distribution methods», <span class="url">https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/set-distribution-methods</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Unlisted app distribution», <span class="url">https://developer.apple.com/support/unlisted-app-distribution/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Schedule 2 and 3», <span class="url">https://developer.apple.com/support/downloads/terms/schedules/Schedule-2-and-3-English.pdf</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple Developer Enterprise Program», <span class="url">https://developer.apple.com/programs/enterprise/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Intro to Apple School Manager», <span class="url">https://support.apple.com/guide/apple-school-manager/intro-to-apple-school-manager-axm7909096bf/web</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Publish private apps», <span class="url">https://support.google.com/googleplay/android-developer/answer/6145139</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Manage private Android apps in Google Play», <span class="url">https://knowledge.workspace.google.com/admin/devices/manage-private-android-apps-in-google-play</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Support private apps», <span class="url">https://developers.google.com/android/work/play/emm-api/private-apps</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Meet Google Play's target API level requirement», <span class="url">https://developer.android.com/google/play/requirements/target-sdk</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Provide information for Google Play's Data safety section», <span class="url">https://support.google.com/googleplay/android-developer/answer/10787469</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="altri">
+<h2><span class="num">5</span>Altri store Android</h2>
+<p class="introduzione">Oltre a Google Play, le app Android possono essere distribuite su store di produttori di dispositivi. Il capitolo riporta le condizioni verificate per Samsung Galaxy Store e Huawei AppGallery e lo stato di Amazon Appstore.</p>
+<div class="tabella"><table><thead><tr><th>Store</th><th>Iscrizione e costi</th><th>Commissioni</th><th>Note</th></tr></thead><tbody>
+<tr><td>Samsung Galaxy Store</td><td>Nessuna quota d'iscrizione né canone annuale. Per distribuire app gratuite o a pagamento serve lo stato di commercial seller nel Seller Portal, la cui approvazione può richiedere diversi giorni</td><td>Dal 15 maggio 2025: 80% allo sviluppatore e 20% a Samsung per app a pagamento e acquisti in-app; 85/15 per gli abbonamenti; calcolo sui ricavi netti tramite Samsung Checkout</td><td>Accetta file AAB, dai quali genera un APK universale; Play Asset Delivery e Play Feature Delivery non sono supportati. Tempi di revisione delle app non dichiarati</td></tr>
+<tr><td>Huawei AppGallery</td><td>Verifica d'identità con tre percorsi: impresa con D-U-N-S, impresa con licenza commerciale, sviluppatore individuale; lo sviluppatore verificato diventa titolare di un team account. Costo della registrazione non verificato</td><td>Huawei dichiara una ripartizione dei ricavi agevolata senza indicare percentuali nella pagina ufficiale; le percentuali correnti non sono verificate</td><td>Pubblicazione tramite AppGallery Connect; formati accettati e stato attuale in Europa non verificati</td></tr>
+<tr><td>Amazon Appstore</td><td>Chiuso sui dispositivi Android dal 20 agosto 2025; nuove app per Android non accettate dal 20 febbraio 2025</td><td>Programma Amazon Coins terminato il 20 agosto 2025</td><td>Resta disponibile su Fire TV, Fire Tablet e prodotti Fire TV built-in; non è un canale per le app destinate ai dispositivi Android dei clienti</td></tr>
+</tbody></table></div>
+<h3>Samsung Galaxy Store: verifica aziendale</h3>
+<ul>
+<li>Seller Portal: <span class="url">https://seller.samsungapps.com/</span>.</li>
+<li>La verifica aziendale è più semplice con il D-U-N-S; in alternativa si usano un DBA o un documento equivalente. Samsung segnala che fuori dagli Stati Uniti il D-U-N-S può essere a pagamento, mentre Apple e Google lo indicano come gratuito: conviene usare il numero già ottenuto per gli altri store.</li>
+<li>La verifica del D-U-N-S e quella del conto bancario internazionale richiedono fino a 10 giorni lavorativi ciascuna; documenti e informazioni vanno forniti in inglese.</li>
+<li>Gli acquisti precedenti al 15 maggio 2025 restano al 70/30; chi ha accordi personalizzati li mantiene.</li>
+</ul>
+<h3>Marketplace alternativi iOS nell'Unione europea</h3>
+<p>Nell'UE le app iOS e iPadOS possono essere distribuite anche tramite marketplace alternativi o Web Distribution, con requisiti propri, Notarization obbligatoria e la Core Technology Commission del 5%. Il tema è trattato nel documento <code>installazione-fuori-store.html</code>.</p>
+<div class="nota"><span class="nota-titolo">Valutazione per Elettrondata</span><p>Per app destinate a clienti aziendali in Italia, Google Play (pubblico o privato) copre i dispositivi Android con servizi Google. Samsung Galaxy Store non comporta costi d'iscrizione e può affiancare Google Play senza ricompilare l'app, ma non aggiunge copertura per i dispositivi aziendali già serviti da Managed Google Play. Huawei AppGallery richiede una verifica specifica prima di qualsiasi impegno, perché costi e condizioni correnti non risultano dalle fonti ufficiali consultate.</p></div>
+<p class="fonte">Fonte: Samsung, «New Revenue Share Model for Galaxy Store», <span class="url">https://developer.samsung.com/sdp/news/en/2025/03/13/new-revenue-share-model-for-galaxy-store</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Samsung, «How to distribute», <span class="url">https://developer.samsung.com/galaxy-store/how-to-distribute.html</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Samsung, «Galaxy Store FAQ», <span class="url">https://developer.samsung.com/galaxy-games/faq.html</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Huawei, «HUAWEI Developers Policy Center», <span class="url">https://developer.huawei.com/consumer/en/doc/start/policycenter-0000001053129900</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Amazon, «Upcoming changes to Amazon Appstore for Android devices and Coins program», <span class="url">https://developer.amazon.com/apps-and-games/blogs/2025/02/upcoming-changes-to-amazon-appstore-for-android-devices-and-coins-program</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Changes for apps in the European Union», <span class="url">https://developer.apple.com/support/dma-and-apps-in-the-EU</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="percorso">
+<h2><span class="num">6</span>Il percorso della prima pubblicazione</h2>
+<p class="introduzione">Il capitolo elenca, nell'ordine in cui vanno eseguiti, i passi dalla iscrizione alla pubblicazione per ciascuno store, con i tempi dichiarati dalle fonti ufficiali e i documenti da preparare. Dove una fonte non dichiara un tempo, il documento lo indica espressamente.</p>
+
+<h3>Documenti e dati da preparare</h3>
+<div class="tabella"><table><thead><tr><th>Elemento</th><th>Apple</th><th>Google</th><th>Note</th></tr></thead><tbody>
+<tr><td>D-U-N-S Number</td><td>Obbligatorio</td><td>Obbligatorio</td><td>Denominazione e indirizzo devono coincidere con quelli dichiarati agli store</td></tr>
+<tr><td>Ragione sociale, indirizzo legale, sito web pubblico</td><td>Obbligatori</td><td>Obbligatori</td><td>Sito sul dominio dell'azienda, con contenuti effettivi</td></tr>
+<tr><td>Email sul dominio aziendale</td><td>Obbligatoria</td><td>Consigliata</td><td>Indirizzi personali o generici sconsigliati per l'account sviluppatore</td></tr>
+<tr><td>Persona con potere di firma</td><td>Account Holder</td><td>Titolare dell'account</td><td>Su Apple serve un referente se il richiedente non è titolare o fondatore</td></tr>
+<tr><td>Contatti pubblici del trader</td><td>Telefono ed email verificati, documento aziendale</td><td>Telefono ed email pubblicati</td><td>Usare recapiti dell'assistenza, non nominativi personali</td></tr>
+<tr><td>Informativa sulla privacy</td><td>URL obbligatorio</td><td>Obbligatoria</td><td>Pagina pubblica, coerente con le dichiarazioni sui dati</td></tr>
+<tr><td>Inventario dei dati e degli SDK</td><td>Privacy nutrition label, privacy manifest</td><td>Modulo Data safety</td><td>Comprende i dati raccolti dalle librerie di terze parti</td></tr>
+<tr><td>Support URL e copyright</td><td>Obbligatori</td><td>Email sviluppatore pubblica</td><td>—</td></tr>
+<tr><td>Icone</td><td>Incluse nella build</td><td>512 × 512 pixel, PNG a 32 bit</td><td>—</td></tr>
+<tr><td>Screenshot</td><td>Da 1 a 10 per dimensione; iPhone e iPad 13 pollici se supportato</td><td>Da 2 a 8 per il telefono; immagine in evidenza 1.024 × 500</td><td>Schermate reali dell'app, senza contenuti segnaposto</td></tr>
+<tr><td>Testi della scheda</td><td>Nome, sottotitolo, descrizione, parole chiave</td><td>Nome, descrizione breve e completa</td><td>Limiti di lunghezza nei capitoli 2 e 3</td></tr>
+<tr><td>Account demo per i revisori</td><td>Obbligatorio se l'app richiede l'accesso</td><td>Istruzioni di accesso per la revisione</td><td>Back-end attivo durante la revisione</td></tr>
+<tr><td>Classificazione dei contenuti</td><td>Questionario sulla classificazione per età</td><td>Questionario sulla classificazione dei contenuti</td><td>—</td></tr>
+<tr><td>Dati bancari e fiscali</td><td>Richiesti con il Paid Applications Agreement per app a pagamento o acquisti in-app</td><td>Profilo pagamenti collegato al D-U-N-S</td><td>—</td></tr>
+</tbody></table></div>
+
+<h3>Apple App Store</h3>
+<ol class="passi">
+<li><strong>Ottenere o verificare il D-U-N-S</strong>Con lo strumento di ricerca di Apple. Dun &amp; Bradstreet può impiegare fino a 5 giorni lavorativi per assegnarlo; Apple può impiegare fino a 2 giorni lavorativi per vederlo.</li>
+<li><strong>Preparare i prerequisiti</strong>Apple Account con autenticazione a due fattori intestato alla persona con potere di firma, email sul dominio aziendale, sito web pubblico, eventuale referente che confermi il potere di firma.</li>
+<li><strong>Presentare l'iscrizione come organizzazione</strong>Via web o con l'app Apple Developer. Apple Developer Support verifica i dati e può chiedere documenti autenticati; la durata della verifica non è dichiarata.</li>
+<li><strong>Accettare il contratto e pagare la quota</strong>99 USD, nella valuta locale mostrata durante la procedura. La conferma dell'iscrizione arriva di norma entro 24 ore dall'acquisto; oltre, si contatta Apple con l'Enrollment ID.</li>
+<li><strong>Configurare il team e gli accordi</strong>Invitare gli utenti in App Store Connect con i ruoli appropriati; l'Account Holder firma gli accordi nella sezione Business e, per app a pagamento, il Paid Applications Agreement con dati bancari e fiscali; dichiarare lo stato di trader in Business &gt; Agreements &gt; Compliance.</li>
+<li><strong>Creare identificatori e firma</strong>In Certificates, Identifiers &amp; Profiles registrare il bundle ID, il certificato di distribuzione e il provisioning profile per l'App Store, oppure delegarne la gestione alla firma automatica di Xcode.</li>
+<li><strong>Creare il record dell'app</strong>Piattaforma, nome, lingua principale, bundle ID, SKU; il bundle ID non sarà più modificabile dopo il caricamento della prima build.</li>
+<li><strong>Compilare e caricare la build</strong>Con Xcode 26 e SDK 26, destinazione minima iOS 13 o successiva, chiave <code>ITSAppUsesNonExemptEncryption</code> nell'<code>Info.plist</code> e privacy manifest. Caricamento con Xcode, Transporter, altool, App Store Connect API o Xcode Cloud; Apple invia un'email al termine dell'elaborazione.</li>
+<li><strong>Provare con TestFlight</strong>Prima con i tester interni, poi con quelli esterni dopo la TestFlight App Review, per la quale Apple non dichiara un tempo medio.</li>
+<li><strong>Completare la pagina dell'app</strong>Metadati, screenshot, URL dell'informativa e di supporto, privacy nutrition label, classificazione per età, metodo di distribuzione (pubblico o privato, scelta definitiva), prezzo e disponibilità, account demo nelle note per la revisione.</li>
+<li><strong>Inviare ad App Review</strong>Il 50% delle richieste è esaminato in meno di 24 ore e il 90% in meno di 48 ore; le app complesse richiedono più tempo.</li>
+<li><strong>Pubblicare</strong>Rilascio automatico, manuale o a una data stabilita; la comparsa su tutti gli storefront può richiedere fino a 24 ore. Le custom app compaiono nella sezione Custom Apps di Apple Business del cliente.</li>
+</ol>
+
+<h3>Google Play</h3>
+<ol class="passi">
+<li><strong>Ottenere il D-U-N-S</strong>Gratuito; secondo Google il rilascio può richiedere fino a 30 giorni (fino a 28 secondo la FAQ della Android developer verification). Se già ottenuto per Apple, si riutilizza lo stesso numero.</li>
+<li><strong>Registrare l'account organizzazione</strong>Con un account Google aziendale dedicato, su <span class="url">https://play.google.com/console/signup</span>: tipo organizzazione, profilo pagamenti collegato al D-U-N-S, contatti, dichiarazione di trader, pagamento di 25 USD con carta non prepagata. L'elaborazione può richiedere fino a 48 ore.</li>
+<li><strong>Configurare utenti e autorizzazioni</strong>Invitare i collaboratori in Play Console assegnando le autorizzazioni necessarie, in modo che la pubblicazione non dipenda dal solo titolare dell'account.</li>
+<li><strong>Creare l'app</strong>Nome, lingua predefinita, tipo (app o gioco), gratuita o a pagamento, dichiarazioni richieste. Il nome di pacchetto diventerà permanente al primo caricamento.</li>
+<li><strong>Preparare firma e bundle</strong>Generare la chiave di caricamento in un keystore custodito in modo sicuro, attivare Play App Signing, compilare l'Android App Bundle con target API level 36 e <code>versionCode</code> crescente.</li>
+<li><strong>Eseguire il test interno</strong>Fino a 100 tester; la release è disponibile in pochi minuti e consente di verificare installazione e aggiornamento prima della scheda definitiva.</li>
+<li><strong>Completare i contenuti dell'app</strong>Informativa sulla privacy, modulo Data safety, accesso all'app con le credenziali per i revisori, questionario di classificazione dei contenuti, pubblico di destinazione e altre dichiarazioni richieste.</li>
+<li><strong>Completare la scheda dello store</strong>Nome, descrizione breve e completa, icona, immagine in evidenza, screenshot, contatti; oppure, per un'app privata, attivare Managed Google Play e inserire gli Organization ID dei clienti.</li>
+<li><strong>Test chiuso, se richiesto</strong>Obbligatorio solo per gli account personali creati dopo il 13 novembre 2023: almeno 12 tester per 14 giorni consecutivi, poi la richiesta di accesso alla produzione, esaminata di norma in sette giorni o meno. Secondo le pagine consultate non riguarda l'account organizzazione.</li>
+<li><strong>Pubblicare in produzione</strong>Scelta di Paesi e percentuale di rilascio, invio alla revisione; per alcuni account la revisione può durare fino a sette giorni o più in casi eccezionali. Con la pubblicazione gestita si decide il momento della messa in linea dopo l'approvazione. Le app private diventano distribuibili dalla console EMM del cliente in pochi minuti.</li>
+</ol>
+
+<h3>Tempi dichiarati dalle fonti</h3>
+<div class="tabella"><table><thead><tr><th>Fase</th><th>Apple</th><th>Google</th></tr></thead><tbody>
+<tr><td>Assegnazione del D-U-N-S</td><td>Fino a 5 giorni lavorativi, più fino a 2 giorni lavorativi perché Apple lo veda</td><td>Fino a 30 giorni (fino a 28 secondo la FAQ della verification)</td></tr>
+<tr><td>Verifica dell'organizzazione</td><td>Non dichiarata</td><td>Elaborazione della registrazione fino a 48 ore</td></tr>
+<tr><td>Attivazione dopo il pagamento</td><td>Conferma entro 24 ore</td><td>Non dichiarata separatamente</td></tr>
+<tr><td>Test obbligatorio prima della produzione</td><td>Non previsto</td><td>Solo account personali recenti: 14 giorni più la revisione della richiesta, di norma entro sette giorni</td></tr>
+<tr><td>Revisione dell'app</td><td>50% entro 24 ore, 90% entro 48 ore</td><td>Tempo medio non pubblicato; fino a sette giorni o più per alcuni account</td></tr>
+<tr><td>Disponibilità dopo l'approvazione</td><td>Fino a 24 ore su tutti gli storefront</td><td>Pubblicazione appena possibile, o al momento scelto con la pubblicazione gestita</td></tr>
+</tbody></table></div>
+<div class="nota attenzione"><span class="nota-titolo">Pianificazione</span><p>Le fonti non dichiarano un tempo complessivo. La voce più lunga e meno prevedibile è il D-U-N-S, seguita dalla verifica dell'organizzazione da parte di Apple, di cui non è indicata la durata: entrambe vanno avviate prima di completare lo sviluppo della prima app.</p></div>
+<p class="fonte">Fonte: Apple, «D-U-N-S Number», <span class="url">https://developer.apple.com/support/D-U-N-S/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Program enrollment», <span class="url">https://developer.apple.com/help/account/membership/program-enrollment/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Upcoming Requirements», <span class="url">https://developer.apple.com/news/upcoming-requirements/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Screenshot specifications», <span class="url">https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «App Review», <span class="url">https://developer.apple.com/distribute/app-review/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Required information to create a Play Console developer account», <span class="url">https://support.google.com/googleplay/android-developer/answer/13628312</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Publish private apps», <span class="url">https://support.google.com/googleplay/android-developer/answer/6145139</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «App testing requirements for new personal developer accounts», <span class="url">https://support.google.com/googleplay/android-developer/answer/14151465</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Add preview assets to showcase your app», <span class="url">https://support.google.com/googleplay/android-developer/answer/9866151</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Understand app publishing status», <span class="url">https://support.google.com/googleplay/android-developer/answer/9859751</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android developer verification FAQ», <span class="url">https://developer.android.com/developer-verification/guides/faq</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="riferimenti">
+<h2><span class="num">7</span>Riferimenti</h2>
+<p class="introduzione">Indirizzi ufficiali citati nel documento, raggruppati per ente. Tutte le pagine sono state consultate il 10/12/2026.</p>
+<h3>Apple</h3>
+<ul class="fonti">
+<li>Apple Developer Programs — <span class="url">https://developer.apple.com/programs/</span></li>
+<li>Apple Developer Program - Enrollment — <span class="url">https://developer.apple.com/programs/enroll/</span></li>
+<li>Acquisto e attivazione — <span class="url">https://developer.apple.com/it/support/purchase-activation/</span></li>
+<li>Program enrollment — <span class="url">https://developer.apple.com/help/account/membership/program-enrollment/</span></li>
+<li>D-U-N-S Number — <span class="url">https://developer.apple.com/support/D-U-N-S/</span></li>
+<li>Ricerca del D-U-N-S — <span class="url">https://developer.apple.com/enroll/duns-lookup/</span></li>
+<li>Fee waivers — <span class="url">https://developer.apple.com/support/fee-waiver/</span></li>
+<li>Renewal — <span class="url">https://developer.apple.com/help/account/membership/renewal/</span></li>
+<li>Apple Developer Enterprise Program — <span class="url">https://developer.apple.com/programs/enterprise/</span></li>
+<li>Choosing a Membership — <span class="url">https://developer.apple.com/support/compare-memberships/</span></li>
+<li>Devices overview — <span class="url">https://developer.apple.com/help/account/devices/devices-overview/</span></li>
+<li>Membership Details — <span class="url">https://developer.apple.com/programs/whats-included/</span></li>
+<li>Program roles — <span class="url">https://developer.apple.com/help/account/access/roles/</span></li>
+<li>App Store Connect — <span class="url">https://appstoreconnect.apple.com/</span></li>
+<li>Guida di App Store Connect — <span class="url">https://developer.apple.com/help/app-store-connect/</span></li>
+<li>Guida dell'account sviluppatore — <span class="url">https://developer.apple.com/help/account/</span></li>
+<li>Add a new app — <span class="url">https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app</span></li>
+<li>Upload builds — <span class="url">https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds</span></li>
+<li>App information — <span class="url">https://developer.apple.com/help/app-store-connect/reference/app-information/app-information</span></li>
+<li>Platform version information — <span class="url">https://developer.apple.com/help/app-store-connect/reference/app-information/platform-version-information</span></li>
+<li>Screenshot specifications — <span class="url">https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications</span></li>
+<li>App Privacy Details on the App Store — <span class="url">https://developer.apple.com/app-store/app-privacy-details/</span></li>
+<li>Privacy manifest files — <span class="url">https://developer.apple.com/documentation/bundleresources/privacy-manifest-files</span></li>
+<li>Third-party SDK requirements — <span class="url">https://developer.apple.com/support/third-party-SDK-requirements/</span></li>
+<li>Complying with encryption export regulations — <span class="url">https://developer.apple.com/documentation/security/complying-with-encryption-export-regulations</span></li>
+<li>Overview of export compliance — <span class="url">https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance</span></li>
+<li>Updated age ratings in App Store Connect — <span class="url">https://developer.apple.com/news/?id=ks775ehf</span></li>
+<li>Manage European Union Digital Services Act trader requirements — <span class="url">https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements</span></li>
+<li>Upcoming Requirements — <span class="url">https://developer.apple.com/news/upcoming-requirements/</span></li>
+<li>App Review — <span class="url">https://developer.apple.com/distribute/app-review/</span></li>
+<li>App Review Guidelines — <span class="url">https://developer.apple.com/app-store/review/guidelines/</span></li>
+<li>2025 App Store Transparency Report — <span class="url">https://www.apple.com/legal/app-store/transparency/2025/</span></li>
+<li>Auto-renewable Subscriptions — <span class="url">https://developer.apple.com/app-store/subscriptions/</span></li>
+<li>App Store Small Business Program — <span class="url">https://developer.apple.com/app-store/small-business-program/</span></li>
+<li>Introducing the App Store Mini Apps Partner Program — <span class="url">https://developer.apple.com/news/?id=xcz1s7cz</span></li>
+<li>Changes for apps in the European Union — <span class="url">https://developer.apple.com/support/dma-and-apps-in-the-EU</span></li>
+<li>Apple announces changes for apps in the European Union — <span class="url">https://www.apple.com/uk/newsroom/2026/08/apple-announces-changes-for-apps-in-the-european-union/</span></li>
+<li>TestFlight — <span class="url">https://developer.apple.com/testflight/</span></li>
+<li>TestFlight overview — <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview</span></li>
+<li>Invite external testers — <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers</span></li>
+<li>Distributing Apps on Apple Business and Apple School Manager — <span class="url">https://developer.apple.com/custom-apps/</span></li>
+<li>Set distribution methods — <span class="url">https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/set-distribution-methods</span></li>
+<li>Unlisted app distribution — <span class="url">https://developer.apple.com/support/unlisted-app-distribution/</span></li>
+<li>Schedule 2 and 3 del Developer Program License Agreement — <span class="url">https://developer.apple.com/support/downloads/terms/schedules/Schedule-2-and-3-English.pdf</span></li>
+<li>Accordi e condizioni — <span class="url">https://developer.apple.com/support/terms/</span></li>
+<li>Introducing Apple Business — <span class="url">https://www.apple.com/au/newsroom/2026/03/introducing-apple-business/</span></li>
+<li>Apple Business — <span class="url">https://business.apple.com/</span></li>
+<li>Apple School Manager — <span class="url">https://school.apple.com/</span></li>
+<li>Intro to Apple School Manager — <span class="url">https://support.apple.com/guide/apple-school-manager/intro-to-apple-school-manager-axm7909096bf/web</span></li>
+<li>Human Interface Guidelines — <span class="url">https://developer.apple.com/design/human-interface-guidelines/</span></li>
+<li>Documentazione tecnica — <span class="url">https://developer.apple.com/documentation/</span></li>
+</ul>
+<h3>Google</h3>
+<ul class="fonti">
+<li>Play Console — <span class="url">https://play.google.com/console</span></li>
+<li>Registrazione a Play Console — <span class="url">https://play.google.com/console/signup</span></li>
+<li>Guida di Play Console — <span class="url">https://support.google.com/googleplay/android-developer</span></li>
+<li>Choose a developer account type — <span class="url">https://support.google.com/googleplay/android-developer/answer/13634885</span></li>
+<li>Get started with Play Console — <span class="url">https://support.google.com/googleplay/android-developer/answer/6112435</span></li>
+<li>Required information to create a Play Console developer account — <span class="url">https://support.google.com/googleplay/android-developer/answer/13628312</span></li>
+<li>Verify that you have access to an Android mobile device — <span class="url">https://support.google.com/googleplay/android-developer/answer/14316361</span></li>
+<li>App testing requirements for new personal developer accounts — <span class="url">https://support.google.com/googleplay/android-developer/answer/14151465</span></li>
+<li>Trader status declaration — <span class="url">https://support.google.com/googleplay/android-developer/answer/17594752</span></li>
+<li>About Android App Bundles — <span class="url">https://developer.android.com/guide/app-bundle</span></li>
+<li>Sign your app — <span class="url">https://developer.android.com/studio/publish/app-signing</span></li>
+<li>Use Play App Signing — <span class="url">https://support.google.com/googleplay/android-developer/answer/9842756</span></li>
+<li>Create and set up your app — <span class="url">https://support.google.com/googleplay/android-developer/answer/9859152</span></li>
+<li>Target API level requirements for Google Play apps — <span class="url">https://support.google.com/googleplay/android-developer/answer/11926878</span></li>
+<li>Meet Google Play's target API level requirement — <span class="url">https://developer.android.com/google/play/requirements/target-sdk</span></li>
+<li>Optimize your app's size and stay within Google Play app size limits — <span class="url">https://support.google.com/googleplay/android-developer/answer/9859372</span></li>
+<li>Set up an open, closed, or internal test — <span class="url">https://support.google.com/googleplay/android-developer/answer/9845334</span></li>
+<li>Share app bundles and APKs internally — <span class="url">https://support.google.com/googleplay/android-developer/answer/9844679</span></li>
+<li>Understand app publishing status — <span class="url">https://support.google.com/googleplay/android-developer/answer/9859751</span></li>
+<li>Add preview assets to showcase your app — <span class="url">https://support.google.com/googleplay/android-developer/answer/9866151</span></li>
+<li>Provide information for Google Play's Data safety section — <span class="url">https://support.google.com/googleplay/android-developer/answer/10787469</span></li>
+<li>Service fees — <span class="url">https://support.google.com/googleplay/android-developer/answer/112622</span></li>
+<li>Understanding Google Play's 15% service fee tier — <span class="url">https://support.google.com/googleplay/android-developer/answer/10632485</span></li>
+<li>Expanded billing choice and lower fees on Google Play — <span class="url">https://android-developers.googleblog.com/2026/06/play-expanded-billing.html</span></li>
+<li>Billing choice program — <span class="url">https://support.google.com/googleplay/android-developer/answer/17161464</span></li>
+<li>External offers program for the EEA — <span class="url">https://support.google.com/googleplay/android-developer/answer/14372887</span></li>
+<li>Apps Experience Program — <span class="url">https://developer.android.com/distribute/aep</span></li>
+<li>An update regarding Google Play's policies for developers serving users in the US — <span class="url">https://support.google.com/googleplay/android-developer/answer/15582165</span></li>
+<li>Understanding Google Play's Payments policy — <span class="url">https://support.google.com/googleplay/android-developer/answer/10281818</span></li>
+<li>Publish private apps — <span class="url">https://support.google.com/googleplay/android-developer/answer/6145139</span></li>
+<li>Manage private Android apps in Google Play — <span class="url">https://knowledge.workspace.google.com/admin/devices/manage-private-android-apps-in-google-play</span></li>
+<li>Support private apps (Google Play EMM API) — <span class="url">https://developers.google.com/android/work/play/emm-api/private-apps</span></li>
+<li>Google Play Custom App Publishing API — <span class="url">https://developers.google.com/android/work/play/custom-app-api/get-started</span></li>
+<li>Android developer verification — <span class="url">https://developer.android.com/developer-verification</span></li>
+<li>Android developer verification FAQ — <span class="url">https://developer.android.com/developer-verification/guides/faq</span></li>
+<li>Android developer verification for private apps — <span class="url">https://support.google.com/work/android/answer/17266330</span></li>
+<li>Android Developer Console — <span class="url">https://android.google.com/developerconsole</span></li>
+<li>Documentazione sulla distribuzione — <span class="url">https://developer.android.com/distribute</span></li>
+<li>Norme del programma per gli sviluppatori — <span class="url">https://play.google/developer-content-policy/</span></li>
+</ul>
+<h3>Commissione europea</h3>
+<ul class="fonti">
+<li>Commission fines Google EUR 890 million for breaches of the Digital Markets Act — <span class="url">https://digital-markets-act.ec.europa.eu/commission-fines-google-eur890-million-breaches-digital-markets-act-2026-07-23_en</span></li>
+</ul>
+<h3>Samsung</h3>
+<ul class="fonti">
+<li>New Revenue Share Model for Galaxy Store — <span class="url">https://developer.samsung.com/sdp/news/en/2025/03/13/new-revenue-share-model-for-galaxy-store</span></li>
+<li>How to distribute — <span class="url">https://developer.samsung.com/galaxy-store/how-to-distribute.html</span></li>
+<li>Galaxy Store FAQ — <span class="url">https://developer.samsung.com/galaxy-games/faq.html</span></li>
+<li>Seller Portal — <span class="url">https://seller.samsungapps.com/</span></li>
+</ul>
+<h3>Huawei</h3>
+<ul class="fonti">
+<li>HUAWEI Developers Policy Center — <span class="url">https://developer.huawei.com/consumer/en/doc/start/policycenter-0000001053129900</span></li>
+<li>AppGallery Connect — <span class="url">https://developer.huawei.com/consumer/en/agconnect/</span></li>
+</ul>
+<h3>Amazon</h3>
+<ul class="fonti">
+<li>Upcoming changes to Amazon Appstore for Android devices and Coins program — <span class="url">https://developer.amazon.com/apps-and-games/blogs/2025/02/upcoming-changes-to-amazon-appstore-for-android-devices-and-coins-program</span></li>
+</ul>
+</section>
+
+<footer class="piede">
+<p>Documento redatto per Elettrondata S.r.l. Le informazioni su prezzi, condizioni e requisiti degli store provengono dalle fonti ufficiali indicate in ciascun capitolo, consultate il 10/12/2026, e possono cambiare: prima di ogni decisione economica occorre verificarle alla fonte.</p>
+</footer>
+</main>
+</div>
+<script>
+(function(){
+document.querySelectorAll('.blocco-codice').forEach(function(blocco){
+var pre=blocco.querySelector('pre');if(!pre)return;
+var b=document.createElement('button');b.type='button';b.className='copia';b.textContent='Copia';
+b.addEventListener('click',function(){var t=pre.innerText;var fatto=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1600);};
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(fatto,function(){});}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');fatto();}catch(e){}document.body.removeChild(a);}});
+blocco.appendChild(b);});
+document.querySelectorAll('input[data-filtra]').forEach(function(campo){
+var tabella=document.getElementById(campo.getAttribute('data-filtra'));if(!tabella)return;
+campo.addEventListener('input',function(){var q=campo.value.trim().toLowerCase();tabella.querySelectorAll('tbody tr').forEach(function(r){r.hidden=q!==''&&r.innerText.toLowerCase().indexOf(q)<0;});});});
+var voci=Array.prototype.slice.call(document.querySelectorAll('nav.indice a[href^="#"]'));
+if('IntersectionObserver' in window&&voci.length){var mappa={};voci.forEach(function(a){mappa[a.getAttribute('href').slice(1)]=a;});
+var oss=new IntersectionObserver(function(ee){ee.forEach(function(e){if(e.isIntersecting){voci.forEach(function(a){a.classList.remove('attiva');});var a=mappa[e.target.id];if(a)a.classList.add('attiva');}});},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('section.capitolo[id]').forEach(function(s){oss.observe(s);});}
+})();
+</script>
+</body>
+</html>

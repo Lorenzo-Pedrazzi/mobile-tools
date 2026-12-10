@@ -1,0 +1,420 @@
+name: Compilazione
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      versione:
+        description: 'Versione visualizzata dell''app (ApplicationDisplayVersion), per esempio 1.2.0'
+        type: string
+        required: false
+        default: '1.0.0'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  JAVA_VERSION: '21'
+  XCODE_VERSION: '27.2'
+  APP_PROJECT: src/MobileTools.App/MobileTools.App.csproj
+  APP_DIRECTORY: src/MobileTools.App
+  CORE_TESTS_PROJECT: tests/MobileTools.Core.Tests/MobileTools.Core.Tests.csproj
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+  NUGET_XMLDOC_MODE: skip
+
+jobs:
+  prove:
+    name: Prove automatiche della libreria Core
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Scaricamento del codice sorgente
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Installazione di .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Ripristino della cache dei pacchetti NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', 'global.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ github.job }}-
+
+      - name: Esecuzione delle prove
+        run: |
+          dotnet --version
+          dotnet test "$CORE_TESTS_PROJECT" \
+            --configuration Release \
+            --logger "trx;LogFileName=risultati-prove.trx" \
+            --results-directory "$RUNNER_TEMP/risultati-prove"
+
+      - name: Pubblicazione dei risultati delle prove
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: MobileTools-Risultati-Prove
+          path: ${{ runner.temp }}/risultati-prove
+          if-no-files-found: ignore
+          retention-days: 30
+
+  android:
+    name: Android (APK di prova)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Scaricamento del codice sorgente
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Installazione di Microsoft OpenJDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Installazione di .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Ripristino della cache dei pacchetti NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', 'global.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ github.job }}-
+
+      - name: Installazione del workload maui-android
+        run: |
+          dotnet workload install maui-android
+          dotnet workload list
+
+      - name: Determinazione della versione dell'app
+        env:
+          VERSIONE_RICHIESTA: ${{ inputs.versione }}
+        run: |
+          versione="${VERSIONE_RICHIESTA:-}"
+          if [ -z "$versione" ]; then
+            versione="1.0.0"
+          fi
+          if ! [[ "$versione" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error title=Versione non valida::La versione indicata non è valida. Sono ammessi da uno a tre numeri interi separati da punti, per esempio 1.2.0."
+            exit 1
+          fi
+          {
+            echo "APP_DISPLAY_VERSION=$versione"
+            echo "APP_BUILD_NUMBER=$GITHUB_RUN_NUMBER"
+          } >> "$GITHUB_ENV"
+          echo "Versione visualizzata: $versione"
+          echo "Numero di build: $GITHUB_RUN_NUMBER"
+
+      - name: Installazione dei componenti dell'Android SDK richiesti dal progetto
+        run: |
+          dotnet build "$APP_PROJECT" \
+            -t:InstallAndroidDependencies \
+            -f net10.0-android \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:AcceptAndroidSDKLicenses=True
+
+      - name: Compilazione dell'APK Release firmato con la chiave di debug
+        run: |
+          dotnet publish "$APP_PROJECT" \
+            -f net10.0-android \
+            -c Release \
+            -p:AndroidPackageFormat=apk \
+            -p:AndroidPackageFormats=apk \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:JavaSdkDirectory="$JAVA_HOME" \
+            -p:ApplicationVersion="$APP_BUILD_NUMBER" \
+            -p:ApplicationDisplayVersion="$APP_DISPLAY_VERSION" \
+            -p:SourceRevisionId=${{ github.sha }}
+
+      - name: Preparazione dell'artefatto Android
+        run: |
+          cartella_pubblicazione="$APP_DIRECTORY/bin/Release/net10.0-android/publish"
+          apk="$(find "$cartella_pubblicazione" -maxdepth 1 -type f -name '*-Signed.apk' -print | sort | head -n 1)"
+          if [ -z "$apk" ]; then
+            echo "::error title=APK non trovato::Nessun file APK firmato è presente nella cartella $cartella_pubblicazione."
+            exit 1
+          fi
+          destinazione="$RUNNER_TEMP/artefatti-android"
+          mkdir -p "$destinazione"
+          nome_apk="MobileTools-${APP_DISPLAY_VERSION}-build${APP_BUILD_NUMBER}.apk"
+          cp "$apk" "$destinazione/$nome_apk"
+          cat > "$destinazione/ISTRUZIONI.txt" <<EOF
+          Mobile Tools ${APP_DISPLAY_VERSION} (build ${APP_BUILD_NUMBER}, commit ${GITHUB_SHA})
+
+          Il file ${nome_apk} è un pacchetto Android di prova, firmato con la chiave di debug
+          generata dall'Android SDK. Non è destinato alla distribuzione tramite store.
+
+          Installazione su un dispositivo collegato via USB o sull'emulatore, da PowerShell
+          nella cartella del repository:
+              .\\scripts\\Install-AndroidApk.ps1 "<percorso>\\${nome_apk}"
+
+          In alternativa, con gli strumenti dell'Android SDK:
+              adb install -r "${nome_apk}"
+
+          Se sul dispositivo è già installata una versione firmata con una chiave diversa,
+          occorre disinstallarla prima di procedere.
+          EOF
+          (cd "$destinazione" && sha256sum "$nome_apk" > SHA256SUMS.txt)
+          ls -l "$destinazione"
+
+      - name: Pubblicazione dell'artefatto MobileTools-Android-APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: MobileTools-Android-APK
+          path: ${{ runner.temp }}/artefatti-android
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+  ios-simulatore:
+    name: iOS (app per il Simulatore)
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Scaricamento del codice sorgente
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Selezione di Xcode ${{ env.XCODE_VERSION }}
+        run: |
+          xcode_app="/Applications/Xcode_${XCODE_VERSION}.app"
+          if [ ! -d "$xcode_app" ]; then
+            disponibili="$(find /Applications -maxdepth 1 -name 'Xcode_*.app' -print | sed 's|/Applications/||' | sort | tr '\n' ' ')"
+            echo "::error title=Xcode non disponibile::La versione di Xcode ${XCODE_VERSION} non è installata sul runner. Versioni disponibili: ${disponibili}"
+            exit 1
+          fi
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          echo "MD_APPLE_SDK_ROOT=$xcode_app" >> "$GITHUB_ENV"
+          xcodebuild -version
+          xcrun --sdk iphonesimulator --show-sdk-version
+
+      - name: Installazione di .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Ripristino della cache dei pacchetti NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', 'global.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ github.job }}-
+
+      - name: Installazione del workload maui-ios
+        run: |
+          dotnet workload install maui-ios
+          dotnet workload list
+
+      - name: Determinazione della versione dell'app
+        env:
+          VERSIONE_RICHIESTA: ${{ inputs.versione }}
+        run: |
+          versione="${VERSIONE_RICHIESTA:-}"
+          if [ -z "$versione" ]; then
+            versione="1.0.0"
+          fi
+          if ! [[ "$versione" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error title=Versione non valida::La versione indicata non è valida. Sono ammessi da uno a tre numeri interi separati da punti, per esempio 1.2.0."
+            exit 1
+          fi
+          {
+            echo "APP_DISPLAY_VERSION=$versione"
+            echo "APP_BUILD_NUMBER=$GITHUB_RUN_NUMBER"
+          } >> "$GITHUB_ENV"
+          echo "Versione visualizzata: $versione"
+          echo "Numero di build: $GITHUB_RUN_NUMBER"
+
+      - name: Compilazione per il Simulatore iOS senza certificato di firma
+        run: |
+          dotnet build "$APP_PROJECT" \
+            -f net10.0-ios \
+            -c Release \
+            -p:RuntimeIdentifier=iossimulator-arm64 \
+            -p:ApplicationVersion="$APP_BUILD_NUMBER" \
+            -p:ApplicationDisplayVersion="$APP_DISPLAY_VERSION" \
+            -p:SourceRevisionId=${{ github.sha }}
+
+      - name: Preparazione dell'artefatto per il Simulatore
+        run: |
+          cartella_build="$APP_DIRECTORY/bin/Release/net10.0-ios/iossimulator-arm64"
+          app="$(find "$cartella_build" -maxdepth 1 -type d -name '*.app' -print | sort | head -n 1)"
+          if [ -z "$app" ]; then
+            echo "::error title=App non trovata::Nessun pacchetto .app è presente nella cartella $cartella_build."
+            exit 1
+          fi
+          destinazione="$RUNNER_TEMP/artefatti-ios-simulatore"
+          mkdir -p "$destinazione"
+          nome_app="$(basename "$app")"
+          nome_zip="MobileTools-${APP_DISPLAY_VERSION}-build${APP_BUILD_NUMBER}-Simulatore.zip"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "$destinazione/$nome_zip"
+          cat > "$destinazione/ISTRUZIONI.txt" <<EOF
+          Mobile Tools ${APP_DISPLAY_VERSION} (build ${APP_BUILD_NUMBER}, commit ${GITHUB_SHA})
+
+          Il file ${nome_zip} contiene il pacchetto ${nome_app}, compilato per il Simulatore iOS
+          su processori Apple Silicon e privo di firma con certificato Apple.
+          Il pacchetto non è installabile su iPhone o iPad fisici: è utilizzabile esclusivamente
+          nel Simulatore di Xcode su un Mac.
+
+          Installazione nel Simulatore, dal Terminale del Mac, nella cartella del file scaricato:
+              ditto -x -k "${nome_zip}" .
+              open -a Simulator
+              xcrun simctl install booted "${nome_app}"
+              xcrun simctl launch booted it.elettrondata.mobiletools
+
+          Il comando open avvia il Simulatore con il dispositivo predefinito; i comandi successivi
+          vanno eseguiti quando il dispositivo simulato ha completato l'avvio.
+          EOF
+          (cd "$destinazione" && shasum -a 256 "$nome_zip" > SHA256SUMS.txt)
+          ls -l "$destinazione"
+
+      - name: Pubblicazione dell'artefatto MobileTools-iOS-Simulatore
+        uses: actions/upload-artifact@v7
+        with:
+          name: MobileTools-iOS-Simulatore
+          path: ${{ runner.temp }}/artefatti-ios-simulatore
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+  ios-dispositivo:
+    name: iOS (IPA per dispositivo non firmato)
+    runs-on: xcode-27
+    timeout-minutes: 60
+    steps:
+      - name: Scaricamento del codice sorgente
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Selezione di Xcode ${{ env.XCODE_VERSION }}
+        run: |
+          xcode_app="/Applications/Xcode_${XCODE_VERSION}.app"
+          if [ ! -d "$xcode_app" ]; then
+            disponibili="$(find /Applications -maxdepth 1 -name 'Xcode_*.app' -print | sed 's|/Applications/||' | sort | tr '\n' ' ')"
+            echo "::error title=Xcode non disponibile::La versione di Xcode ${XCODE_VERSION} non è installata sul runner. Versioni disponibili: ${disponibili}"
+            exit 1
+          fi
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          echo "MD_APPLE_SDK_ROOT=$xcode_app" >> "$GITHUB_ENV"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Installazione di .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Ripristino della cache dei pacchetti NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', 'global.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ github.job }}-
+
+      - name: Installazione del workload maui-ios
+        run: |
+          dotnet workload install maui-ios
+          dotnet workload list
+
+      - name: Determinazione della versione dell'app
+        env:
+          VERSIONE_RICHIESTA: ${{ inputs.versione }}
+        run: |
+          versione="${VERSIONE_RICHIESTA:-}"
+          if [ -z "$versione" ]; then
+            versione="1.0.0"
+          fi
+          if ! [[ "$versione" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error title=Versione non valida::La versione indicata non è valida. Sono ammessi da uno a tre numeri interi separati da punti, per esempio 1.2.0."
+            exit 1
+          fi
+          {
+            echo "APP_DISPLAY_VERSION=$versione"
+            echo "APP_BUILD_NUMBER=$GITHUB_RUN_NUMBER"
+          } >> "$GITHUB_ENV"
+          echo "Versione visualizzata: $versione"
+          echo "Numero di build: $GITHUB_RUN_NUMBER"
+
+      - name: Compilazione per dispositivo iOS senza firma
+        run: |
+          dotnet build "$APP_PROJECT" \
+            -f net10.0-ios \
+            -c Release \
+            -p:RuntimeIdentifier=ios-arm64 \
+            -p:EnableCodeSigning=false \
+            -p:CodesignRequireProvisioningProfile=false \
+            -p:ApplicationVersion="$APP_BUILD_NUMBER" \
+            -p:ApplicationDisplayVersion="$APP_DISPLAY_VERSION" \
+            -p:SourceRevisionId=${{ github.sha }}
+
+      - name: Preparazione dell'IPA non firmato
+        run: |
+          cartella_build="$APP_DIRECTORY/bin/Release/net10.0-ios/ios-arm64"
+          app="$(find "$cartella_build" -maxdepth 1 -type d -name '*.app' -print | sort | head -n 1)"
+          if [ -z "$app" ]; then
+            echo "::error title=App non trovata::Nessun pacchetto .app è presente nella cartella $cartella_build."
+            exit 1
+          fi
+          lavoro="$RUNNER_TEMP/ipa-non-firmato"
+          destinazione="$RUNNER_TEMP/artefatti-ios-dispositivo"
+          mkdir -p "$lavoro/Payload" "$destinazione"
+          ditto "$app" "$lavoro/Payload/$(basename "$app")"
+          rm -rf "$lavoro/Payload/$(basename "$app")/_CodeSignature" "$lavoro/Payload/$(basename "$app")/embedded.mobileprovision"
+          nome_ipa="MobileTools-${APP_DISPLAY_VERSION}-build${APP_BUILD_NUMBER}-NonFirmato.ipa"
+          (cd "$lavoro" && zip -qry "$destinazione/$nome_ipa" Payload)
+          cat > "$destinazione/ISTRUZIONI.txt" <<EOF
+          Mobile Tools ${APP_DISPLAY_VERSION} (build ${APP_BUILD_NUMBER}, commit ${GITHUB_SHA})
+
+          Il file ${nome_ipa} è un pacchetto iOS per iPhone e iPad compilato per processori arm64
+          e privo di firma. Così com'è non è installabile: deve essere firmato con un certificato
+          Apple. Per la prova gratuita sul proprio iPhone da un PC Windows lo si firma con il
+          proprio Apple ID tramite uno strumento di installazione, secondo la procedura descritta
+          nel documento docs/installazione-fuori-store.html del repository.
+          EOF
+          (cd "$destinazione" && shasum -a 256 "$nome_ipa" > SHA256SUMS.txt)
+          ls -l "$destinazione"
+
+      - name: Pubblicazione dell'artefatto MobileTools-iOS-IPA-NonFirmato
+        uses: actions/upload-artifact@v7
+        with:
+          name: MobileTools-iOS-IPA-NonFirmato
+          path: ${{ runner.temp }}/artefatti-ios-dispositivo
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0

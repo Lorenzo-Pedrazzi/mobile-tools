@@ -1,0 +1,82 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>MobileTools.App</RootNamespace>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+
+    <ApplicationTitle>Mobile Tools</ApplicationTitle>
+    <ApplicationId>it.elettrondata.mobiletools</ApplicationId>
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' and '$(Configuration)' == 'Release'">
+    <AndroidPackageFormats>aab;apk</AndroidPackageFormats>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">
+    <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <NoWarn>$(NoWarn);CS0618</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0B2E59" />
+    <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#0B2E59" BaseSize="128,128" />
+  </ItemGroup>
+
+  <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+    <BundleResource Include="Platforms\iOS\PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\MobileTools.Core\MobileTools.Core.csproj" />
+  </ItemGroup>
+
+  <Target Name="MobileToolsGenerateBuildInfo"
+          BeforeTargets="BeforeBuild;CompileDesignTime;XamlPreCompile;CoreCompile"
+          DependsOnTargets="PrepareForBuild;InitializeSourceControlInformation">
+    <PropertyGroup>
+      <_MobileToolsBuildInfoFile>$(IntermediateOutputPath)BuildInfo.g.cs</_MobileToolsBuildInfoFile>
+      <_MobileToolsCommit>$(SourceRevisionId)</_MobileToolsCommit>
+      <_MobileToolsCommit>$(_MobileToolsCommit.Trim())</_MobileToolsCommit>
+      <_MobileToolsCommit Condition="'$(_MobileToolsCommit)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(_MobileToolsCommit)', '^[0-9A-Fa-f]+$'))"></_MobileToolsCommit>
+      <_MobileToolsCommit>$(_MobileToolsCommit.ToLowerInvariant())</_MobileToolsCommit>
+    </PropertyGroup>
+
+    <ItemGroup>
+      <_MobileToolsBuildInfoLine Include="namespace MobileTools.App%3B" />
+      <_MobileToolsBuildInfoLine Include="internal static class BuildInfo" />
+      <_MobileToolsBuildInfoLine Include="{" />
+      <_MobileToolsBuildInfoLine Include="public const string Commit = &quot;$(_MobileToolsCommit)&quot;%3B" />
+      <_MobileToolsBuildInfoLine Include="}" />
+    </ItemGroup>
+
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <WriteLinesToFile File="$(_MobileToolsBuildInfoFile)"
+                      Lines="@(_MobileToolsBuildInfoLine)"
+                      Overwrite="true"
+                      WriteOnlyWhenDifferent="true" />
+
+    <ItemGroup>
+      <Compile Remove="$(_MobileToolsBuildInfoFile)" />
+      <Compile Include="$(_MobileToolsBuildInfoFile)" />
+      <FileWrites Include="$(_MobileToolsBuildInfoFile)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

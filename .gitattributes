@@ -1,0 +1,58 @@
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.psm1 text eol=crlf
+*.psd1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+*.cs text diff=csharp
+*.csproj text
+*.slnx text
+*.props text
+*.targets text
+*.xaml text
+*.xml text
+*.plist text
+*.json text
+*.yml text
+*.yaml text
+*.md text diff=markdown
+*.html text diff=html
+*.css text diff=css
+*.js text
+*.svg text
+*.txt text
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.bmp binary
+*.ico binary
+*.icns binary
+*.webp binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary
+*.7z binary
+*.gz binary
+*.tar binary
+*.apk binary
+*.aab binary
+*.ipa binary
+*.keystore binary
+*.jks binary
+*.p12 binary
+*.pfx binary
+*.cer binary
+*.der binary
+*.p8 binary
+*.mobileprovision binary
+*.dll binary
+*.exe binary
+*.pdb binary
+*.snk binary

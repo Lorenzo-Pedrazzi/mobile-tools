@@ -1,0 +1,13 @@
+<Project>
+
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Company>Elettrondata S.r.l.</Company>
+    <Product>Mobile Tools</Product>
+  </PropertyGroup>
+
+  <Import Project="$(MSBuildThisFileDirectory)MobileTools.local.props" Condition="Exists('$(MSBuildThisFileDirectory)MobileTools.local.props')" />
+
+</Project>

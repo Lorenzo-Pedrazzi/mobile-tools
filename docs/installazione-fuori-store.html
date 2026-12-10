@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Installazione delle app al di fuori degli store: Android (APK, USB, ADB) e iOS (TestFlight, Ad Hoc, Enterprise, UE)</title>
+<style>
+:root{--fondo:#f6f7f9;--carta:#ffffff;--testo:#1c2330;--tenue:#5b6575;--linea:#dde2ea;--accento:#0b5cad;--accento-tenue:#e7f0fa;--info:#0b5cad;--info-fondo:#eaf2fb;--ok:#1d7a46;--ok-fondo:#e8f5ee;--attenzione:#8a5a00;--attenzione-fondo:#fdf4e1;--rischio:#a32020;--rischio-fondo:#fbeaea;--codice-fondo:#f1f3f6;--larghezza:900px}
+@media (prefers-color-scheme:dark){:root{--fondo:#12161d;--carta:#1a1f28;--testo:#e4e8ee;--tenue:#9aa4b2;--linea:#2e3644;--accento:#6aa8ee;--accento-tenue:#1c2a3c;--info:#6aa8ee;--info-fondo:#1a2636;--ok:#5cc28a;--ok-fondo:#17291f;--attenzione:#e0b050;--attenzione-fondo:#2c2414;--rischio:#ee7b7b;--rischio-fondo:#2f1a1a;--codice-fondo:#222834}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--fondo);color:var(--testo);font:16px/1.6 "Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif}
+.impianto{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1240px;margin:0 auto}
+nav.indice{position:sticky;top:0;align-self:start;height:100vh;overflow:auto;padding:28px 18px;border-right:1px solid var(--linea)}
+nav.indice .marchio{font-weight:700;font-size:15px;margin-bottom:4px}
+nav.indice .sotto{color:var(--tenue);font-size:13px;margin-bottom:18px}
+nav.indice ol{list-style:none;margin:0;padding:0;counter-reset:voce}
+nav.indice li{counter-increment:voce}
+nav.indice a{display:block;padding:6px 10px;border-radius:6px;color:var(--testo);text-decoration:none;font-size:14px}
+nav.indice a::before{content:counter(voce) ". ";color:var(--tenue)}
+nav.indice a:hover{background:var(--accento-tenue)}
+nav.indice a.attiva{background:var(--accento-tenue);color:var(--accento);font-weight:600}
+main{padding:32px 40px 80px;min-width:0}
+header.testata{max-width:var(--larghezza);border-bottom:3px solid var(--accento);padding-bottom:20px;margin-bottom:28px}
+header.testata .occhiello{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--accento);font-weight:700}
+header.testata h1{font-size:32px;line-height:1.2;margin:8px 0 10px}
+header.testata .sintesi{font-size:18px;color:var(--tenue);margin:0 0 14px}
+dl.meta{display:flex;flex-wrap:wrap;gap:6px 28px;margin:0;font-size:14px}
+dl.meta div{display:flex;gap:6px}
+dl.meta dt{color:var(--tenue)}
+dl.meta dd{margin:0;font-weight:600}
+section.capitolo{max-width:var(--larghezza);background:var(--carta);border:1px solid var(--linea);border-radius:10px;padding:26px 30px;margin-bottom:24px;scroll-margin-top:16px}
+section.capitolo>h2{margin:0 0 6px;font-size:24px;line-height:1.25}
+section.capitolo>h2 .num{color:var(--accento);margin-right:8px}
+p.introduzione{font-size:17px;color:var(--tenue);margin-top:0}
+h3{font-size:19px;margin:26px 0 8px}
+h4{font-size:16px;margin:18px 0 6px}
+a{color:var(--accento)}
+code{font-family:Consolas,"Cascadia Mono","SFMono-Regular",Menlo,monospace;font-size:.92em;background:var(--codice-fondo);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.blocco-codice{position:relative;margin:12px 0}
+.blocco-codice pre{margin:0;background:var(--codice-fondo);border:1px solid var(--linea);border-radius:8px;padding:14px 16px;overflow-x:auto;font-size:14px;line-height:1.5}
+.blocco-codice pre code{background:none;padding:0;overflow-wrap:normal}
+.blocco-codice .titolo-codice{font-size:12px;color:var(--tenue);margin-bottom:4px;font-family:Consolas,monospace}
+button.copia{position:absolute;top:8px;right:8px;font:12px "Segoe UI",system-ui,sans-serif;padding:3px 10px;border:1px solid var(--linea);background:var(--carta);color:var(--testo);border-radius:5px;cursor:pointer}
+.blocco-codice .titolo-codice+pre+button.copia,.blocco-codice .titolo-codice~button.copia{top:28px}
+button.copia:hover{border-color:var(--accento);color:var(--accento)}
+.url{font-family:Consolas,"Cascadia Mono",monospace;font-size:.9em;background:var(--codice-fondo);padding:1px 6px;border-radius:4px;overflow-wrap:anywhere;user-select:all}
+.tabella{overflow-x:auto;margin:14px 0;border:1px solid var(--linea);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;vertical-align:top;padding:9px 12px;border-bottom:1px solid var(--linea)}
+th{background:var(--accento-tenue);font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.filtro{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}
+.filtro input{flex:1;min-width:0;max-width:340px;padding:6px 10px;border:1px solid var(--linea);border-radius:6px;background:var(--carta);color:var(--testo);font:inherit}
+.nota{border-left:4px solid var(--info);background:var(--info-fondo);padding:12px 16px;border-radius:0 8px 8px 0;margin:14px 0}
+.nota.ok{border-color:var(--ok);background:var(--ok-fondo)}
+.nota.attenzione{border-color:var(--attenzione);background:var(--attenzione-fondo)}
+.nota.rischio{border-color:var(--rischio);background:var(--rischio-fondo)}
+.nota .nota-titolo{display:block;font-weight:700;margin-bottom:2px}
+.nota p{margin:4px 0}
+ol.passi{list-style:none;counter-reset:passo;padding:0;margin:14px 0}
+ol.passi>li{counter-increment:passo;position:relative;padding:2px 0 14px 46px;border-left:2px solid var(--linea);margin-left:15px}
+ol.passi>li:last-child{border-left-color:transparent}
+ol.passi>li::before{content:counter(passo);position:absolute;left:-16px;top:0;width:30px;height:30px;border-radius:50%;background:var(--accento);color:var(--carta);font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center}
+ol.passi>li>strong:first-child{display:block}
+.cifre{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.cifra{border:1px solid var(--linea);border-radius:8px;padding:14px;background:var(--fondo)}
+.cifra .valore{display:block;font-size:26px;font-weight:700;color:var(--accento);line-height:1.2}
+.cifra .etichetta{display:block;font-size:13.5px;color:var(--tenue);margin-top:4px}
+.griglia2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.riquadro{border:1px solid var(--linea);border-radius:8px;padding:14px 16px;background:var(--fondo)}
+.riquadro h4{margin-top:0}
+.schema{display:flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:16px 0}
+.schema .nodo{flex:1 1 150px;border:1px solid var(--linea);border-top:3px solid var(--accento);border-radius:8px;padding:10px 12px;background:var(--fondo);font-size:14px}
+.schema .nodo strong{display:block}
+.schema .freccia{align-self:center;color:var(--tenue);font-size:20px}
+.gettone{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--accento-tenue);color:var(--accento);white-space:nowrap}
+.gettone.ok{background:var(--ok-fondo);color:var(--ok)}
+.gettone.attenzione{background:var(--attenzione-fondo);color:var(--attenzione)}
+.gettone.rischio{background:var(--rischio-fondo);color:var(--rischio)}
+details{border:1px solid var(--linea);border-radius:8px;padding:10px 14px;margin:10px 0;background:var(--fondo)}
+details summary{cursor:pointer;font-weight:600}
+p.fonte{font-size:13px;color:var(--tenue);border-top:1px dashed var(--linea);padding-top:8px;margin-top:18px}
+ul.fonti{font-size:14px;padding-left:20px}
+ul.fonti li{margin:4px 0}
+footer.piede{max-width:var(--larghezza);color:var(--tenue);font-size:13px;margin-top:30px}
+@media (max-width:900px){.impianto{display:block}nav.indice{position:static;height:auto;border-right:0;border-bottom:1px solid var(--linea);padding:18px 16px}main{padding:22px 14px 60px}section.capitolo{padding:20px 16px}.griglia2{grid-template-columns:minmax(0,1fr)}header.testata h1{font-size:26px}.schema .freccia{transform:rotate(90deg);flex-basis:100%;text-align:center}}
+@media print{body{background:#fff;color:#000}.impianto{display:block}nav.indice,button.copia,.filtro{display:none}section.capitolo{border:0;padding:0;break-inside:auto}main{padding:0}}
+.riquadro ul,.riquadro ol{margin:6px 0;padding-left:20px}
+.riquadro p{margin:6px 0}
+p.fonte+p.fonte{border-top:0;padding-top:0;margin-top:4px}
+td .gettone{margin:1px 2px 1px 0}
+</style>
+</head>
+<body>
+<div class="impianto">
+<nav class="indice" aria-label="Indice del documento">
+<div class="marchio">Mobile Tools</div>
+<div class="sotto">Installazione fuori dagli store</div>
+<ol>
+<li><a href="#sintesi">Le strade in breve</a></li>
+<li><a href="#prova">Prova gratuita sul proprio telefono</a></li>
+<li><a href="#apk">Android: APK dal telefono</a></li>
+<li><a href="#adb">Android: ADB via USB o Wi-Fi</a></li>
+<li><a href="#verifica">Android: verifica degli sviluppatori</a></li>
+<li><a href="#android-azienda">Android in azienda</a></li>
+<li><a href="#ios">iOS: le vie ufficiali</a></li>
+<li><a href="#ios-ue">iOS nell'UE e in Giappone</a></li>
+<li><a href="#windows">iOS da un PC Windows</a></li>
+<li><a href="#consigli">Le strade consigliate</a></li>
+<li><a href="#riferimenti">Riferimenti</a></li>
+</ol>
+</nav>
+<main>
+<header class="testata">
+<div class="occhiello">Mobile Tools · Documentazione tecnica</div>
+<h1>Installazione delle app al di fuori degli store: Android (APK, USB, ADB) e iOS (TestFlight, Ad Hoc, Enterprise, UE)</h1>
+<p class="sintesi">Procedure, requisiti, limiti, costi e rischi di ogni via ufficiale per installare un'app Android o iOS senza passare dallo store pubblico, con le scelte consigliate per il collaudo interno, per i tecnici dell'assistenza e per i clienti di Elettrondata.</p>
+<dl class="meta">
+<div><dt>Versione</dt><dd>1.0</dd></div>
+<div><dt>Data</dt><dd>10/12/2026</dd></div>
+<div><dt>Destinatari</dt><dd>Responsabili tecnici, assistenza e direzione di Elettrondata</dd></div>
+<div><dt>Fonti consultate il</dt><dd>10/12/2026</dd></div>
+</dl>
+</header>
+
+<section class="capitolo" id="sintesi">
+<h2><span class="num">1</span>Le strade in breve</h2>
+<p class="introduzione">Su Android un'app si installa da un file APK firmato, aperto direttamente sul telefono oppure inviato da un computer con ADB. Su iOS ogni installazione su un dispositivo fisico richiede una firma rilasciata da Apple e passa da TestFlight, da un profilo Ad Hoc, da un sistema MDM o, nell'Unione europea, dalla distribuzione alternativa. Il capitolo riassume tutte le vie; i capitoli successivi riportano i passi esatti, le fonti e i rischi. La procedura gratuita per installare la versione di prova sul proprio telefono Android e sul proprio iPhone è nel <a href="#prova">capitolo 2</a>.</p>
+<div class="cifre">
+<div class="cifra"><span class="valore">100 / 10.000</span><span class="etichetta">Tester interni ed esterni ammessi per app in TestFlight</span></div>
+<div class="cifra"><span class="valore">90 giorni</span><span class="etichetta">Durata massima di una build in TestFlight</span></div>
+<div class="cifra"><span class="valore">100</span><span class="etichetta">Dispositivi Ad Hoc registrabili per famiglia di prodotto e per anno di iscrizione</span></div>
+<div class="cifra"><span class="valore">99 USD</span><span class="etichetta">Quota annuale dell'Apple Developer Program</span></div>
+<div class="cifra"><span class="valore">25 USD</span><span class="etichetta">Account a distribuzione completa della Android Developer Console</span></div>
+<div class="cifra"><span class="valore">Gennaio 2027</span><span class="etichetta">Inizio dell'estensione globale della verifica degli sviluppatori Android</span></div>
+</div>
+<h4>Android: dal codice al dispositivo</h4>
+<div class="schema">
+<div class="nodo"><strong>Compilazione</strong>APK Release prodotto da GitHub Actions (artefatti MobileTools-Android-APK o MobileTools-Android-Firmato)</div>
+<div class="freccia">→</div>
+<div class="nodo"><strong>Firma</strong>Keystore aziendale: la stessa chiave per tutta la vita dell'app</div>
+<div class="freccia">→</div>
+<div class="nodo"><strong>Trasferimento</strong>Download HTTPS, cavo USB in modalità trasferimento file, ADB</div>
+<div class="freccia">→</div>
+<div class="nodo"><strong>Installazione</strong>Gestore file con permesso «Installa app sconosciute», oppure <code>adb install</code></div>
+<div class="freccia">→</div>
+<div class="nodo"><strong>Aggiornamento</strong>Stessa firma, stesso package name, versionCode maggiore</div>
+</div>
+<h4>iOS: dal codice al dispositivo</h4>
+<div class="schema">
+<div class="nodo"><strong>Compilazione su macOS</strong>Runner macOS di GitHub Actions oppure Mac in rete</div>
+<div class="freccia">→</div>
+<div class="nodo"><strong>Firma Apple</strong>Certificato di distribuzione e provisioning profile</div>
+<div class="freccia">→</div>
+<div class="nodo"><strong>Canale</strong>TestFlight, Ad Hoc, MDM, app personalizzata, distribuzione UE</div>
+<div class="freccia">→</div>
+<div class="nodo"><strong>Installazione</strong>App TestFlight, Safari, Apple Configurator, MDM</div>
+<div class="freccia">→</div>
+<div class="nodo"><strong>Scadenza</strong>90 giorni per TestFlight, scadenza del profilo per Ad Hoc</div>
+</div>
+<div class="filtro"><label for="filtro-vie">Filtra la tabella</label><input id="filtro-vie" type="search" data-filtra="tabella-vie" placeholder="Per esempio: iOS, ADB, clienti, 99 USD"></div>
+<div class="tabella"><table id="tabella-vie"><thead><tr><th>Piattaforma</th><th>Via</th><th>Requisiti</th><th>Limiti principali</th><th>Costo</th><th>Adatta a</th></tr></thead><tbody>
+<tr><td>Android</td><td>APK aperto sul telefono (download o cavo USB)</td><td>APK firmato; permesso «Installa app sconosciute» concesso alla sola app che apre il file (Android 8.0 e successivi)</td><td>Aggiornamenti solo con la stessa firma e un versionCode non inferiore; avvisi di Play Protect; con l'estensione della verifica, solo app registrate da sviluppatori verificati sui dispositivi certificati</td><td>Nessun costo di installazione; 25 USD per l'account a distribuzione completa della Android Developer Console</td><td><span class="gettone">collaudo</span><span class="gettone">assistenza</span><span class="gettone ok">clienti, se l'app è registrata</span></td></tr>
+<tr><td>Android</td><td>ADB via cavo USB</td><td>SDK Platform-Tools sul PC; Opzioni sviluppatore e Debug USB; driver USB su Windows; autorizzazione della chiave RSA del PC</td><td>Richiede un PC e un operatore tecnico; il downgrade con <code>-d</code> non funziona per le app di release non debuggable; esente dalla verifica degli sviluppatori</td><td>Nessuno</td><td><span class="gettone">sviluppo</span><span class="gettone">collaudo</span><span class="gettone">assistenza in laboratorio</span></td></tr>
+<tr><td>Android</td><td>ADB via Wi-Fi (debug wireless)</td><td>Android 11 (API 30) o successivo; PC e telefono sulla stessa rete; abbinamento con codice o QR</td><td>Come ADB via cavo; da usare soltanto su reti fidate</td><td>Nessuno</td><td><span class="gettone">sviluppo</span><span class="gettone">collaudo</span></td></tr>
+<tr><td>Android</td><td>Firebase App Distribution</td><td>Progetto Firebase; tester invitati via email; sul telefono, app Firebase App Tester e permesso per le origini sconosciute</td><td>500 tester per progetto e 200 per gruppo; ogni release resta disponibile 150 giorni; AAB solo con app collegata a Google Play</td><td>Indicato «No-cost» nel listino Firebase</td><td><span class="gettone">collaudo</span></td></tr>
+<tr><td>Android</td><td>Google Play, test interno</td><td>Account Google Play Console; app caricata su Play</td><td>Fino a 100 tester; ogni tester aderisce con il link di adesione</td><td>Quota di registrazione di Google Play di 25 USD</td><td><span class="gettone">collaudo</span></td></tr>
+<tr><td>Android</td><td>Managed Google Play, app privata tramite EMM (per esempio Microsoft Intune)</td><td>Android Enterprise; EMM collegato a Managed Google Play; APK non debuggable con package name univoco in Google Play</td><td>15 app private caricabili al giorno; app visibili solo all'organizzazione e mai pubblicabili; esente dalla verifica sui dispositivi gestiti</td><td>Nessuna quota di registrazione se pubblicata da Intune; costo della licenza EMM non trattato</td><td><span class="gettone">assistenza</span><span class="gettone ok">clienti con dispositivi gestiti</span></td></tr>
+<tr><td>Android</td><td>Microsoft Intune, APK line-of-business diretto</td><td>Dispositivi Android Enterprise completamente gestiti (fully managed) o dedicati</td><td>Ogni aggiornamento richiede un versionCode maggiore</td><td>Costo della licenza EMM non trattato</td><td><span class="gettone">assistenza</span></td></tr>
+<tr><td>Android</td><td>Account a distribuzione limitata (verifica degli sviluppatori)</td><td>Account Google con verifica in due passaggi; profilo pagamenti Google</td><td>Al massimo 50 dispositivi autorizzati; pensato per studenti e hobbisti</td><td>Gratuito</td><td><span class="gettone rischio">non indicato per un'azienda</span></td></tr>
+<tr><td>iOS</td><td>TestFlight, tester interni</td><td>Apple Developer Program; utenti di App Store Connect con ruolo idoneo</td><td>Fino a 100 tester; build valida 90 giorni; nessuna revisione</td><td>99 USD per anno di iscrizione</td><td><span class="gettone">sviluppo</span><span class="gettone">collaudo</span></td></tr>
+<tr><td>iOS</td><td>TestFlight, tester esterni</td><td>Apple Developer Program; descrizione della beta e informazioni per la revisione</td><td>Fino a 10.000 tester; la prima build è soggetta a TestFlight App Review; build valida 90 giorni; il link pubblico può essere inoltrato da chiunque</td><td>99 USD per anno di iscrizione</td><td><span class="gettone">collaudo</span><span class="gettone">progetti pilota con clienti</span></td></tr>
+<tr><td>iOS</td><td>Ad Hoc (pagina web HTTPS, Apple Configurator, MDM)</td><td>UDID registrati; provisioning profile Ad Hoc; per la via web, server HTTPS con certificato attendibile</td><td>100 dispositivi per famiglia di prodotto per anno di iscrizione, sviluppo compreso; profilo di norma non oltre un anno; nessun aggiornamento automatico</td><td>99 USD per anno di iscrizione</td><td><span class="gettone">collaudo</span><span class="gettone">assistenza su un parco limitato</span></td></tr>
+<tr><td>iOS</td><td>Provisioning gratuito (Personal Team)</td><td>Apple Account; Xcode su Mac oppure, da Windows, uno strumento di terze parti (<a href="#prova">capitolo 2</a>)</td><td>3 dispositivi, 10 App ID, 3 app per dispositivo; profili validi 7 giorni</td><td>Gratuito</td><td><span class="gettone">sviluppo personale</span><span class="gettone ok">prova gratuita sul proprio iPhone</span></td></tr>
+<tr><td>iOS</td><td>Apple Developer Enterprise Program</td><td>Almeno 100 dipendenti; D-U-N-S; colloquio di verifica di Apple; sistemi che limitano lo scaricamento ai dipendenti</td><td>Solo uso interno da parte dei dipendenti; un certificato scaduto o revocato blocca le app</td><td>299 USD per anno di iscrizione</td><td><span class="gettone">assistenza interna, se l'azienda è ammessa</span></td></tr>
+<tr><td>iOS</td><td>App personalizzata (Custom App) tramite Apple Business e MDM</td><td>Apple Developer Program; Organization ID del cliente; revisione dell'App Store</td><td>Visibile solo all'organizzazione indicata; distribuzione via MDM o codici di riscatto</td><td>99 USD per anno di iscrizione</td><td><span class="gettone">assistenza</span><span class="gettone ok">clienti aziendali</span></td></tr>
+<tr><td>iOS</td><td>App Store non in elenco (Unlisted)</td><td>App approvata dalla revisione dell'App Store</td><td>Raggiungibile solo con link diretto; niente versioni beta; chiunque abbia il link può scaricarla</td><td>99 USD per anno di iscrizione</td><td><span class="gettone ok">clienti</span></td></tr>
+<tr><td>iOS (UE)</td><td>Distribuzione web secondo il Digital Markets Act</td><td>Autorizzazione di Apple con uno dei criteri di ammissione; Notarization; dominio registrato in App Store Connect; iOS 17.5 o iPadOS 18</td><td>Solo utenti con Apple Account di un paese UE e presenti nell'UE; obblighi DSA, GDPR, assistenza e rimborsi</td><td>99 USD per anno di iscrizione; Core Technology Commission del 5% sulle transazioni digitali</td><td><span class="gettone attenzione">clienti UE, casi particolari</span></td></tr>
+<tr><td>iOS (UE)</td><td>Marketplace alternativo</td><td>App notarizzata; accordo con un marketplace autorizzato da Apple</td><td>Stessi vincoli territoriali; condizioni del singolo marketplace</td><td>Core Technology Commission del 5% sulle transazioni digitali; condizioni del marketplace</td><td><span class="gettone rischio">non indicata per app aziendali</span></td></tr>
+<tr><td>iOS</td><td>Strumenti di terze parti da Windows (Sideloadly, AltStore Classic)</td><td>Credenziali dell'Apple Account inserite nello strumento; iTunes su Windows</td><td>Con Apple Account gratuito: 3 app e scadenza a 7 giorni; non supportati da Apple</td><td>Gratuiti</td><td><span class="gettone attenzione">solo prova personale (<a href="#prova">capitolo 2</a>)</span><span class="gettone rischio">sconsigliata per la distribuzione</span></td></tr>
+<tr><td>iOS</td><td>Build per il Simulatore (.app)</td><td>Mac con Xcode</td><td>Non installabile su iPhone o iPad fisici</td><td>Nessuno</td><td><span class="gettone">sviluppo su Mac</span></td></tr>
+</tbody></table></div>
+<p>Il dettaglio e la fonte di ogni dato della tabella si trovano nei capitoli da 2 a 8.</p>
+<p class="fonte">Fonte: Apple, «TestFlight overview», <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Devices overview», <span class="url">https://developer.apple.com/help/account/devices/devices-overview</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Enrollment», <span class="url">https://developer.apple.com/programs/enroll/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple Developer Enterprise Program», <span class="url">https://developer.apple.com/programs/enterprise/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Choosing a Membership», <span class="url">https://developer.apple.com/support/compare-memberships/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Web Distribution in the EU», <span class="url">https://developer.apple.com/support/web-distribution-eu/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Frequently asked questions – Android developer verification», <span class="url">https://developer.android.com/developer-verification/guides/faq</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Expanding Android developer verification in 2027», <span class="url">https://developer.android.com/blog/posts/android-developer-verification-2027</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «App Distribution troubleshooting &amp; FAQ», <span class="url">https://firebase.google.com/docs/app-distribution/troubleshooting</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Set up an open, closed, or internal test», <span class="url">https://support.google.com/googleplay/android-developer/answer/9845334</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Publish private apps – Managed Google Play Help», <span class="url">https://support.google.com/googleplay/work/answer/9146439</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: AltStore (produttore, fonte secondaria), «Your AltStore – AltStore Classic», <span class="url">https://faq.altstore.io/altstore-classic/your-altstore</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="prova">
+<h2><span class="num">2</span>La versione di prova gratuita sul proprio telefono</h2>
+<p class="introduzione">Il capitolo riporta la procedura completa e senza alcun costo per installare la versione di prova di Mobile Tools sul proprio telefono Android e sul proprio iPhone partendo da un PC Windows, senza abbonamenti, senza store e senza un Mac. Su Android si installa l'APK di prova tramite il cavo USB; su iPhone si firma l'app con un Apple Account gratuito, secondo il meccanismo che Apple denomina «Personal Team», e la si installa tramite il cavo USB con uno strumento di terze parti per Windows.</p>
+<div class="cifre">
+<div class="cifra"><span class="valore">0 €</span><span class="etichetta">Costo della procedura, su Android e su iPhone</span></div>
+<div class="cifra"><span class="valore">7 giorni</span><span class="etichetta">Validità della firma gratuita su iPhone, al termine dei quali l'installazione va rinnovata</span></div>
+<div class="cifra"><span class="valore">3</span><span class="etichetta">Dispositivi registrabili con un Apple Account gratuito, con scadenza a 7 giorni</span></div>
+<div class="cifra"><span class="valore">10</span><span class="etichetta">App ID registrabili con un Apple Account gratuito, con scadenza a 7 giorni</span></div>
+</div>
+
+<h3 id="prova-file">I file da installare</h3>
+<p>Entrambi i file sono prodotti a ogni esecuzione del workflow «Compilazione» (<code>.github/workflows/build.yml</code>) e si scaricano dalla pagina dell'esecuzione, nella scheda <strong>Actions</strong> del repository GitHub, sezione <strong>Artifacts</strong>. Il download degli artefatti richiede l'accesso con un account GitHub; ogni artefatto è un archivio <code>.zip</code> da estrarre e resta disponibile per 30 giorni.</p>
+<div class="tabella"><table><thead><tr><th>Dispositivo</th><th>Artefatto</th><th>Contenuto</th><th>Uso</th></tr></thead><tbody>
+<tr><td>Android</td><td><code>MobileTools-Android-APK</code></td><td><code>MobileTools-&lt;versione&gt;-build&lt;n&gt;.apk</code>, <code>ISTRUZIONI.txt</code>, <code>SHA256SUMS.txt</code></td><td>Si installa così com'è: è firmato con la chiave di debug generata dall'Android SDK sul runner</td></tr>
+<tr><td>iPhone</td><td><code>MobileTools-iOS-IPA-NonFirmato</code></td><td><code>MobileTools-&lt;versione&gt;-build&lt;n&gt;-NonFirmato.ipa</code>, <code>ISTRUZIONI.txt</code>, <code>SHA256SUMS.txt</code></td><td>Non si installa così com'è: lo strumento di installazione lo firma con l'Apple Account gratuito</td></tr>
+</tbody></table></div>
+<p>Prima dell'installazione si confronta l'impronta del file con quella riportata in <code>SHA256SUMS.txt</code>; le due impronte devono coincidere. I nomi dei file dell'esempio si sostituiscono con quelli effettivamente scaricati.</p>
+<div class="blocco-codice"><div class="titolo-codice">PowerShell, nella cartella dell'artefatto estratto</div><pre><code>Get-FileHash .\MobileTools-1.0.0-build12.apk -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt</code></pre></div>
+
+<h3 id="prova-android">Android: installazione gratuita tramite il cavo USB</h3>
+<p>Sono disponibili due modalità con lo stesso risultato. La modalità A non richiede alcuno strumento sul PC; la modalità B usa ADB e lo script del repository ed è la più rapida per chi installa spesso nuove build.</p>
+<h4>Modalità A: copia del file e installazione dal telefono</h4>
+<ol class="passi">
+<li><strong>Collegare il telefono</strong>Si collega il telefono al PC con il cavo USB, si sblocca lo schermo e, nella notifica della connessione USB, si sceglie «Trasferimento file».</li>
+<li><strong>Copiare l'APK</strong>In Esplora file di Windows il telefono compare come dispositivo portatile; si copia il file <code>.apk</code> nella cartella <code>Download</code> della memoria interna.</li>
+<li><strong>Aprire il file sul telefono</strong>Si apre l'app di gestione dei file, per esempio «Files» di Google, si entra nella cartella <code>Download</code> e si tocca il file <code>.apk</code>.</li>
+<li><strong>Consentire la sorgente</strong>Al primo utilizzo il sistema segnala che l'app di gestione dei file non è autorizzata a installare app: si tocca «Impostazioni», si attiva «Consenti da questa fonte» e si torna indietro. Il permesso vale soltanto per quell'app e si revoca in qualsiasi momento (<a href="#apk">capitolo 3</a>).</li>
+<li><strong>Installare</strong>Si tocca «Installa». Se Google Play Protect propone una scansione o segnala uno sviluppatore non riconosciuto, si legge l'avviso e si prosegue solo se il file è quello scaricato dal repository e l'impronta SHA-256 coincide.</li>
+<li><strong>Verificare</strong>Si apre Mobile Tools: nel riquadro «Installazione» il canale indicato è «Installazione manuale da file APK», con la versione e il numero di build dell'artefatto.</li>
+</ol>
+<h4>Modalità B: installazione con ADB dal PC</h4>
+<ol class="passi">
+<li><strong>Attivare le Opzioni sviluppatore</strong>Sul telefono si apre Impostazioni › Informazioni sul telefono e si tocca sette volte «Numero build»; il percorso esatto varia secondo il produttore.</li>
+<li><strong>Attivare il Debug USB</strong>In Impostazioni › Sistema › Opzioni sviluppatore si attiva «Debug USB».</li>
+<li><strong>Autorizzare il PC</strong>Si collega il telefono con il cavo USB e, sul telefono, si accetta la richiesta di consentire il debug USB, che riporta l'impronta della chiave RSA del PC.</li>
+<li><strong>Installare con lo script</strong>Dalla radice del repository si esegue lo script, che verifica il dispositivo collegato e installa o aggiorna l'app:
+<div class="blocco-codice"><div class="titolo-codice">PowerShell, nella radice del repository</div><pre><code>.\scripts\Install-AndroidApk.ps1 "C:\Users\&lt;utente&gt;\Downloads\MobileTools-Android-APK\MobileTools-1.0.0-build12.apk"</code></pre></div>
+In alternativa si usa direttamente <code>adb install -r "&lt;percorso del file .apk&gt;"</code> (<a href="#adb">capitolo 4</a>).</li>
+<li><strong>Verificare</strong>Nel riquadro «Installazione» di Mobile Tools il canale indicato è «Installazione tramite ADB (sviluppo)».</li>
+</ol>
+<div class="nota attenzione"><span class="nota-titolo">Aggiornamento da una build di prova alla successiva</span><p>L'APK di prova è firmato con una chiave di debug generata sul runner, che può cambiare da un'esecuzione all'altra. Se l'installazione viene rifiutata perché la firma non corrisponde a quella dell'app già presente, si disinstalla prima la versione precedente di Mobile Tools e si ripete l'installazione.</p></div>
+<div class="nota"><span class="nota-titolo">Verifica degli sviluppatori Android</span><p>Con l'estensione della verifica degli sviluppatori Android descritta nel <a href="#verifica">capitolo 5</a>, l'installazione da file di app non registrate sui dispositivi certificati sarà soggetta a restrizioni, mentre l'installazione tramite ADB resta esente secondo le fonti Google. La modalità B resta quindi disponibile anche dopo l'entrata in vigore della verifica.</p></div>
+
+<h3 id="prova-iphone">iPhone: installazione gratuita con un Apple Account</h3>
+<p>Apple consente a qualsiasi Apple Account, anche senza iscrizione a un programma a pagamento, di firmare app per i propri dispositivi: il meccanismo, denominato «Personal Team», è destinato alle prove dello sviluppatore. Lo strumento Apple che lo utilizza è Xcode, disponibile soltanto su Mac. Da un PC Windows la stessa firma gratuita si ottiene con strumenti di terze parti che accedono ai servizi Apple con le credenziali dell'Apple Account e installano l'app tramite il cavo USB. La procedura che segue usa Sideloadly; AltStore Classic è un'alternativa con caratteristiche analoghe (<a href="#windows">capitolo 9</a>).</p>
+<div class="tabella"><table><thead><tr><th>Limite della firma gratuita</th><th>Valore</th></tr></thead><tbody>
+<tr><td>Validità dell'app installata</td><td>7 giorni dall'emissione del profilo di provisioning; alla scadenza l'app non si avvia finché non viene reinstallata o rinnovata</td></tr>
+<tr><td>Dispositivi registrabili</td><td>3 per piattaforma, con registrazione che scade dopo 7 giorni</td></tr>
+<tr><td>App ID registrabili</td><td>10, con scadenza dopo 7 giorni; un App ID non si libera prima della scadenza dell'ultimo profilo che lo usa</td></tr>
+<tr><td>App installate con la firma gratuita</td><td>Al massimo 3 contemporaneamente sullo stesso dispositivo</td></tr>
+<tr><td>Funzioni disponibili</td><td>Ridotte rispetto all'Apple Developer Program; Mobile Tools non usa funzioni riservate, come notifiche push o gruppi di app, e funziona quindi per intero</td></tr>
+</tbody></table></div>
+<h4>Che cosa serve</h4>
+<ul>
+<li>Un PC con Windows 10 o successivo, versione raccomandata dal produttore di Sideloadly, e un cavo USB adatto all'iPhone.</li>
+<li>iTunes e iCloud per Windows scaricati dal sito di Apple, come richiesto dal produttore di Sideloadly; se sono presenti le versioni del Microsoft Store, il produttore indica di disinstallarle prima.</li>
+<li>Sideloadly, scaricato esclusivamente dal sito del produttore <span class="url">https://sideloadly.io/</span>.</li>
+<li>Un Apple Account dedicato alle prove, con autenticazione a due fattori attiva. Non si usano l'Apple Account personale principale né quello con cui l'azienda è iscritta all'Apple Developer Program, perché le credenziali vengono inserite in un software di terze parti.</li>
+<li>Un iPhone con iOS 16 o successivo, sul quale si attiverà la Modalità sviluppatore.</li>
+<li>L'IPA non firmato dell'artefatto <code>MobileTools-iOS-IPA-NonFirmato</code>.</li>
+</ul>
+<h4>Procedura</h4>
+<ol class="passi">
+<li><strong>Creare l'Apple Account di prova</strong>Si crea un Apple Account dedicato su <span class="url">https://account.apple.com/</span> e si attiva l'autenticazione a due fattori. Non è richiesta alcuna iscrizione a programmi Apple.</li>
+<li><strong>Installare iTunes e iCloud per Windows</strong>Si scaricano dal sito di Apple le versioni per Windows e le si installano: servono a Sideloadly per comunicare con l'iPhone tramite il cavo USB.</li>
+<li><strong>Installare Sideloadly</strong>Si scarica dal sito del produttore il programma di installazione per Windows e lo si esegue.</li>
+<li><strong>Scaricare e controllare l'IPA</strong>Si scarica l'artefatto <code>MobileTools-iOS-IPA-NonFirmato</code>, si estrae l'archivio e si controlla l'impronta SHA-256 come indicato in apertura del capitolo.</li>
+<li><strong>Collegare l'iPhone</strong>Si collega l'iPhone al PC con il cavo, lo si sblocca, si risponde «Autorizza» alla richiesta di autorizzare il computer e si inserisce il codice del dispositivo.</li>
+<li><strong>Firmare e installare con Sideloadly</strong>In Sideloadly si seleziona l'iPhone, si inserisce l'indirizzo dell'Apple Account di prova, si trascina il file <code>.ipa</code> nella finestra e si avvia con «Start»; alla richiesta si inseriscono la password dell'Apple Account e il codice di verifica a due fattori. Sideloadly firma l'app con un certificato di sviluppo gratuito e la installa.</li>
+<li><strong>Attivare la Modalità sviluppatore</strong>Sull'iPhone si apre Impostazioni › Privacy e sicurezza › Modalità sviluppatore, si attiva l'interruttore e si accetta il riavvio; dopo il riavvio si conferma con «Attiva» e con il codice del dispositivo. Apple precisa che la voce compare quando il dispositivo è stato abbinato a un computer per lo sviluppo: se non è visibile, la si cerca di nuovo dopo il primo tentativo di installazione.</li>
+<li><strong>Autorizzare lo sviluppatore</strong>Al primo avvio iOS segnala che lo sviluppatore non è autorizzato. Si apre Impostazioni › Generali › VPN e gestione dispositivi, si seleziona l'Apple Account di prova nella sezione delle app sviluppatore e si tocca «Autorizza». La conferma richiede una connessione a Internet.</li>
+<li><strong>Verificare</strong>Si apre Mobile Tools: nel riquadro «Installazione» il canale indicato è «Profilo di sviluppo» e il riquadro «Profilo di provisioning» riporta la scadenza, cioè la data entro la quale rinnovare l'installazione.</li>
+<li><strong>Rinnovare entro 7 giorni</strong>Prima della scadenza si ripete l'installazione con lo stesso Apple Account e lo stesso bundle ID: Sideloadly sovrascrive l'app presente e ne conserva i dati. In alternativa si attiva il rinnovo automatico di Sideloadly, che richiede il PC acceso e raggiungibile dall'iPhone tramite USB o rete Wi-Fi. La stessa operazione installa le nuove build di prova.</li>
+</ol>
+<div class="nota rischio"><span class="nota-titolo">Bundle ID: non registrare quello aziendale con l'account gratuito</span><p>Un bundle ID registrato da un Apple Account gratuito resta legato a quell'account fino alla scadenza dell'ultimo profilo che lo usa, e Apple non lo libera su richiesta. Se l'Apple Account di prova registrasse <code>it.elettrondata.mobiletools</code>, l'iscrizione aziendale all'Apple Developer Program non potrebbe registrare lo stesso identificativo fino a quella scadenza. In Sideloadly si mantiene quindi attiva l'assegnazione automatica di un bundle ID univoco, nelle opzioni avanzate, oppure si indica un identificativo distinto, per esempio <code>it.elettrondata.mobiletools.prova</code> seguito dalle iniziali del collaudatore, e lo si riusa a ogni rinnovo.</p></div>
+<div class="nota attenzione"><span class="nota-titolo">Limiti d'uso</span>
+<ul>
+<li>La procedura è adatta alle prove personali sul proprio iPhone, non alla distribuzione ai clienti né ai tecnici dell'assistenza (<a href="#consigli">capitolo 10</a>).</li>
+<li>Sideloadly e AltStore Classic non sono prodotti né supportati da Apple: il loro funzionamento dipende da servizi Apple che possono cambiare senza preavviso.</li>
+<li>Nello strumento si inseriscono soltanto le credenziali dell'Apple Account di prova, mai quelle di account con dati personali o aziendali.</li>
+</ul></div>
+
+<h3 id="prova-esito">Che cosa mostra Mobile Tools dopo l'installazione</h3>
+<div class="tabella"><table><thead><tr><th>Modalità di installazione</th><th>Canale indicato nel riquadro «Installazione»</th></tr></thead><tbody>
+<tr><td>Android, file APK aperto dal telefono</td><td>Installazione manuale da file APK</td></tr>
+<tr><td>Android, ADB dal PC</td><td>Installazione tramite ADB (sviluppo)</td></tr>
+<tr><td>iPhone, firma gratuita con Apple Account</td><td>Profilo di sviluppo, con il riquadro «Profilo di provisioning» e la relativa scadenza</td></tr>
+</tbody></table></div>
+<p class="fonte">Fonte: Apple, «Choosing a Membership», <span class="url">https://developer.apple.com/support/compare-memberships/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Enabling Developer Mode on a device», <span class="url">https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Install custom enterprise apps on iOS, iPadOS, and visionOS» (schermata VPN e gestione dispositivi), <span class="url">https://support.apple.com/118254</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple Developer Forums, «How to release an App ID stuck on a personal (free) team so it can be registered under my paid organization team?», risposta del Developer Technical Support, <span class="url">https://developer.apple.com/forums/thread/843925</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Download Apple Music, Apple TV, Apple Devices, and iTunes for Windows», <span class="url">https://support.apple.com/118290</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: GitHub, «Downloading workflow artifacts», <span class="url">https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Configure on-device developer options», <span class="url">https://developer.android.com/studio/debug/dev-options</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Alternative distribution options», <span class="url">https://developer.android.com/distribute/marketing-tools/alternative-distribution</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Sideloadly (produttore, fonte secondaria), «Sideloadly» e «Frequently Asked Questions», <span class="url">https://sideloadly.io/</span> e <span class="url">https://sideloadly.io/faq</span>, consultate il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="apk">
+<h2><span class="num">3</span>Android: installare un APK dal telefono</h2>
+<p class="introduzione">Un APK firmato si installa aprendolo sul telefono con un'app del dispositivo, di norma il gestore file o il browser, dopo aver concesso a quella sola app il permesso «Installa app sconosciute». Il capitolo descrive i passi, le condizioni che rendono possibile un aggiornamento e i blocchi di sicurezza introdotti dalle versioni recenti di Android.</p>
+
+<h3>Che cosa serve</h3>
+<ul>
+<li>Un file <code>.apk</code> firmato. Un file <code>.aab</code> non si installa direttamente: la conversione è descritta nel <a href="#adb">capitolo 4</a>.</li>
+<li>Per Mobile Tools, uno dei due artefatti di GitHub Actions: <code>MobileTools-Android-APK</code> del workflow «Compilazione» (<code>build.yml</code>), firmato con la chiave di debug e destinato alle prove, oppure <code>MobileTools-Android-Firmato</code> del workflow «Rilascio firmato» (<code>release.yml</code>), firmato con la chiave di caricamento aziendale. L'artefatto di prova contiene anche <code>SHA256SUMS.txt</code> con l'impronta del file e <code>ISTRUZIONI.txt</code>.</li>
+<li>Un dispositivo con una versione di Android non inferiore al minSdk dell'app: per Mobile Tools Android 5.0 (API 21), come indicato nel file di progetto.</li>
+<li>Sui Samsung Galaxy con One UI 6.0 (Android 14) o successiva, Auto Blocker disattivato: è attivo di default e consente solo le installazioni dagli store ufficiali (Impostazioni › Sicurezza e privacy).</li>
+</ul>
+
+<h3>Il permesso «Installa app sconosciute»</h3>
+<p>Da Android 8.0 (API 26) il permesso si concede alla singola app che avvia l'installazione (gestore file, browser, client di posta), non a tutto il dispositivo; l'utente può revocarlo in qualsiasi momento. Fino ad Android 7.1.1 (API 25) si usa invece l'impostazione globale «Origini sconosciute» in Impostazioni › Sicurezza. Il percorso esatto del menu varia per produttore e versione; al primo tentativo di installazione il sistema propone comunque di aprire la schermata del permesso per l'app in uso.</p>
+<div class="nota attenzione"><span class="nota-titolo">Profili di lavoro e operatori</span><p>Sui profili di lavoro (managed profile) creati da Android 8.0 è attiva automaticamente la restrizione <code>DISALLOW_INSTALL_UNKNOWN_SOURCES</code>: nel profilo di lavoro un APK non si installa dal gestore file e si deve passare dal sistema EMM (<a href="#android-azienda">capitolo 6</a>). Google avverte inoltre che alcuni operatori di rete non consentono l'installazione da origini sconosciute.</p></div>
+
+<h3>Passi per l'installazione</h3>
+<ol class="passi">
+<li><strong>Verificare l'integrità del file</strong>Sul PC si confronta l'impronta SHA-256 dell'APK con quella riportata in <code>SHA256SUMS.txt</code>; le due stringhe devono coincidere.
+<div class="blocco-codice"><div class="titolo-codice">PowerShell</div><pre><code>Get-FileHash -Algorithm SHA256 "C:\Download\MobileTools-1.0.0-build42.apk"
+Get-Content "C:\Download\SHA256SUMS.txt"</code></pre></div></li>
+<li><strong>Trasferire il file sul telefono</strong>Per download: si apre dal browser del telefono il collegamento HTTPS fornito da Elettrondata. Per cavo USB: si sblocca il telefono e lo si collega al PC; si tocca la notifica di ricarica tramite USB; in «Usa USB per» si sceglie «Trasferimento file»; nella finestra di Esplora file si copia l'APK nella cartella <code>Download</code> del telefono; al termine si espelle il dispositivo da Windows prima di scollegare il cavo. Google precisa che alcuni passaggi di questa procedura valgono solo da Android 14.</li>
+<li><strong>Aprire l'APK</strong>Dal gestore file del telefono (per esempio «File» o «I miei file») si apre la cartella <code>Download</code> e si tocca il file.</li>
+<li><strong>Concedere il permesso alla sola app usata</strong>Se compare l'avviso sulle app sconosciute, si tocca «Impostazioni», si attiva «Consenti da questa origine» per il gestore file e si torna indietro.</li>
+<li><strong>Confermare l'installazione</strong>Si tocca «Installa». Se Google Play Protect segnala l'app come dannosa, l'installazione si interrompe e il caso si segnala al responsabile tecnico; gli avvisi possibili sono descritti più avanti.</li>
+<li><strong>Revocare il permesso</strong>Dopo l'installazione si disattiva di nuovo il permesso concesso al gestore file o al browser.</li>
+<li><strong>Verificare la versione installata</strong>In Impostazioni › App › Mobile Tools si legge la versione. Il rapporto diagnostico di Mobile Tools riporta inoltre numero di build, commit sorgente e canale d'installazione rilevato, per esempio «Installazione manuale da file APK».</li>
+</ol>
+
+<h3>Aggiornamenti: firma, package name e versionCode</h3>
+<p>Durante un aggiornamento il sistema confronta i certificati della nuova versione con quelli dell'app installata e lo consente solo se coincidono. Le condizioni sono riassunte nella tabella.</p>
+<div class="tabella"><table><thead><tr><th>Elemento</th><th>Regola</th><th>Effetto se non è rispettata</th></tr></thead><tbody>
+<tr><td>Certificato di firma</td><td>Deve coincidere con quello dell'app installata</td><td>Aggiornamento rifiutato; occorre disinstallare, con perdita dei dati locali, oppure usare un package name diverso, che crea un'app distinta</td></tr>
+<tr><td>Package name</td><td>Deve restare identico; per Mobile Tools <code>it.elettrondata.mobiletools</code></td><td>Il sistema installa una seconda app indipendente</td></tr>
+<tr><td>versionCode</td><td>Intero positivo; il sistema blocca l'installazione di un versionCode inferiore a quello installato; Google Play ammette al massimo 2100000000</td><td>Installazione rifiutata come downgrade</td></tr>
+<tr><td>minSdk</td><td>Non superiore alla versione di Android del dispositivo</td><td>Installazione impossibile</td></tr>
+<tr><td>targetSdk</td><td>Android 14 rifiuta le app con target inferiore a 23; Android 15 quelle con target inferiore a 24; le app già installate restano</td><td>Errore <code>INSTALL_FAILED_DEPRECATED_SDK_VERSION</code></td></tr>
+<tr><td>Schemi di firma</td><td>Con target Android 11 (API 30) o superiore serve la firma v2 o successiva, non la sola v1; un <code>resources.arsc</code> compresso o non allineato a 4 byte impedisce l'installazione</td><td>Installazione e aggiornamento impossibili su Android 11</td></tr>
+</tbody></table></div>
+<p>Google raccomanda per la chiave una validità di almeno 25 anni; per Google Play la validità deve terminare dopo il 22 ottobre 2033. Senza Play App Signing la perdita della chiave impedisce di pubblicare aggiornamenti, e una chiave non si può rigenerare. La firma di un APK si controlla con <code>apksigner</code>, disponibile da Android SDK Build Tools 24.0.3; se si usa <code>zipalign</code>, va eseguito prima della firma, perché ogni modifica successiva la invalida.</p>
+<div class="blocco-codice"><div class="titolo-codice">PowerShell (cartella build-tools dell'Android SDK nel PATH)</div><pre><code>apksigner verify --print-certs "C:\Download\MobileTools-1.0.0-build42.apk"</code></pre></div>
+<div class="nota attenzione"><span class="nota-titolo">APK di prova firmati con la chiave di debug</span><p>L'artefatto <code>MobileTools-Android-APK</code> è firmato con la chiave di debug generata dall'Android SDK sul runner di GitHub Actions. I runner ospitati partono ogni volta da una macchina nuova, quindi la chiave può cambiare da un'esecuzione all'altra: in tal caso l'aggiornamento viene rifiutato e occorre disinstallare la versione precedente, come indicato anche in <code>ISTRUZIONI.txt</code>. Nel workflow il versionCode coincide con il numero progressivo dell'esecuzione (<code>ApplicationVersion</code> uguale a <code>GITHUB_RUN_NUMBER</code>) e quindi cresce a ogni compilazione. Ai tecnici e ai clienti si consegnano solo APK firmati con la chiave aziendale.</p></div>
+<div class="nota attenzione"><span class="nota-titolo">Stessa app da Google Play e da APK</span><p>Con Play App Signing gli APK consegnati da Google Play sono firmati con la chiave di firma dell'app custodita da Google, non con la chiave di caricamento usata dal workflow. Un APK firmato con la chiave di caricamento e la versione installata da Google Play hanno quindi certificati diversi e non si aggiornano a vicenda. Quando un'app è pubblicata su Google Play, l'APK da distribuire fuori dallo store è il «Signed, universal APK» che la Play Console mette a disposizione per ogni versione (Test and release › Latest releases and app bundles › All app versions › versione › scheda Downloads), firmato con la stessa chiave di Google Play e destinato, secondo Google, anche ad altri store e a siti web.</p></div>
+
+<h3>Google Play Protect</h3>
+<p>Play Protect è attivo di default: controlla le app al momento dell'installazione e scansiona periodicamente il dispositivo, comprese le app installate da altre sorgenti, e può avvisare, disattivare o rimuovere le app dannose. Si gestisce da Play Store › icona del profilo › Play Protect › Impostazioni. Installando app fuori da Google Play il dispositivo può inviare a Google informazioni su tali app (log, URL, ID del dispositivo, versione di Android, indirizzo IP).</p>
+<div class="tabella"><table><thead><tr><th>Avviso</th><th>Quando compare</th><th>Comportamento consigliato</th></tr></thead><tbody>
+<tr><td>«App blocked to protect your device»</td><td>App da sorgenti di sideloading via Internet che dichiarano <code>RECEIVE_SMS</code>, <code>READ_SMS</code>, <code>NOTIFICATION_LISTENER</code> o <code>ACCESSIBILITY</code></td><td>Non installare; rivedere i permessi dichiarati dall'app</td></tr>
+<tr><td>«Harmful App Blocked»</td><td>App riconosciuta come dannosa</td><td>Interrompere; in caso di falso positivo lo sviluppatore presenta ricorso con il modulo «File a Play Protect appeal»</td></tr>
+<tr><td>«App Scan Recommended»</td><td>App mai vista da Play Protect</td><td>Eseguire la scansione proposta</td></tr>
+<tr><td>«Send App for Security Check»</td><td>Richiesta di invio dell'app a Google; non appellabile</td><td>Inviare l'app o interrompere</td></tr>
+<tr><td>«Android App Compatibility Too Low»</td><td>targetSdkVersion inferiore di più di due versioni al livello API corrente</td><td>Ricompilare con un targetSdk aggiornato</td></tr>
+</tbody></table></div>
+<p>Nel 2025 la protezione antifrode avanzata di Play Protect è stata estesa a 185 mercati, con oltre 2,8 miliardi di dispositivi, e ha bloccato 266 milioni di tentativi di installazione rischiosi. Google non pubblica l'elenco dei mercati: la presenza dell'Italia non è confermata.</p>
+
+<h3>Impostazioni riservate (Android 13 e successivi)</h3>
+<p>Da Android 13 alcune impostazioni, per esempio l'accessibilità, possono risultare riservate per un'app appena installata. Si sbloccano da Impostazioni › App › app interessata › menu Altro › «Consenti impostazioni con limitazioni» (Allow restricted settings); Google sconsiglia di farlo se non ci si fida dello sviluppatore. Il Compatibility Definition Document di Android 15 rende obbligatorie, e attive di default, le impostazioni riservate per le app installate da file scaricati o locali: accessibilità, notification listener, amministratore del dispositivo, visualizzazione sopra le altre app, accesso ai dati di utilizzo, ruoli predefiniti Telefono e SMS, permessi SMS. Il manifest di Mobile Tools non dichiara nessuno di questi permessi.</p>
+
+<h3>Altri blocchi da conoscere</h3>
+<ul>
+<li><strong>Protezioni durante le chiamate (Android 16)</strong>: durante una telefonata il sistema impedisce il primo sideloading di un'app da browser, app di messaggistica o altra sorgente e l'attivazione dei permessi di accessibilità.</li>
+<li><strong>Protezione avanzata (Advanced Protection)</strong>: se attiva, blocca l'installazione da origini sconosciute e gli aggiornamenti delle app installate in quel modo. Si gestisce da Impostazioni › Sicurezza e privacy › Advanced Protection.</li>
+<li><strong>Samsung Auto Blocker</strong>: su One UI 6.0 o successiva consente solo gli store ufficiali e blocca i comandi via cavo USB; va disattivato per installare da file o con ADB.</li>
+</ul>
+<div class="nota rischio"><span class="nota-titolo">Rischio</span><p>Un APK ricevuto da canali non ufficiali (messaggistica, posta elettronica, siti di terzi) può contenere codice malevolo. Si installano soltanto file scaricati dal canale ufficiale di Elettrondata e verificati con l'impronta SHA-256; a un cliente non si chiede mai di disattivare Play Protect né la Protezione avanzata.</p></div>
+<p class="fonte">Fonte: Google, «Alternative distribution options», <span class="url">https://developer.android.com/distribute/marketing-tools/alternative-distribution</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android 8.0 Behavior Changes», <span class="url">https://developer.android.com/about/versions/oreo/android-8.0-changes</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Transfer files between your computer &amp; Android device», <span class="url">https://support.google.com/android/answer/9064445</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Sign your app», <span class="url">https://developer.android.com/studio/publish/app-signing</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Version your app», <span class="url">https://developer.android.com/studio/publish/versioning</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Behavior changes: all apps – Android 14», <span class="url">https://developer.android.com/about/versions/14/behavior-changes-all</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Behavior changes: all apps – Android 15», <span class="url">https://developer.android.com/about/versions/15/behavior-changes-all</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Behavior changes: Apps targeting Android 11», <span class="url">https://developer.android.com/about/versions/11/behavior-changes-11</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «apksigner», <span class="url">https://developer.android.com/tools/apksigner</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Inspect app versions on the Latest releases and bundles page», <span class="url">https://support.google.com/googleplay/android-developer/answer/9844279</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Use Google Play Protect to help keep your apps safe», <span class="url">https://support.google.com/googleplay/answer/2812853</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Download apps to your Android device», <span class="url">https://support.google.com/android/answer/7391672</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Play Protect warning guidance for developers», <span class="url">https://developers.google.com/android/play-protect/warning-dev-guidance</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Keeping Google Play &amp; Android app ecosystems safe in 2025», <span class="url">https://blog.google/security/keeping-google-play-android-app-ecosystem-safe-2025/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Learn about restricted settings», <span class="url">https://support.google.com/android/answer/12623953</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android 15 Compatibility Definition», <span class="url">https://source.android.com/docs/compatibility/15/android-15-cdd</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «What's new in Android security and privacy in 2025», <span class="url">https://blog.google/security/whats-new-in-android-security-privacy-2025/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Improve device security with Advanced Protection for Android», <span class="url">https://support.google.com/android/answer/16339980</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Samsung, «Samsung Auto Blocker – Samsung Knox documentation», <span class="url">https://docs.samsungknox.com/admin/fundamentals/whitepaper/samsung-knox-mobile-security/system-security/samsung-auto-blocker/</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="adb">
+<h2><span class="num">4</span>Android: installare con ADB via USB o Wi-Fi</h2>
+<p class="introduzione">Android Debug Bridge (ADB) installa un APK da un PC su un telefono collegato via cavo o via Wi-Fi. È la via di riferimento per sviluppo, collaudo e laboratorio dell'assistenza, perché mostra l'esito esatto di ogni installazione e resta esente dalla verifica degli sviluppatori. Il capitolo riporta la preparazione del PC e del telefono, i comandi, lo script del repository e la conversione dei file AAB.</p>
+
+<h3>Preparazione del PC Windows</h3>
+<ol class="passi">
+<li><strong>Installare SDK Platform-Tools</strong>ADB fa parte del pacchetto SDK Platform-Tools. Sulle postazioni di sviluppo di Mobile Tools lo installa lo script <code>scripts\Install-Prerequisites.ps1</code>, che predispone l'SDK Android con il pacchetto <code>platform-tools</code>; in alternativa si scarica lo ZIP per Windows da <span class="url">https://developer.android.com/tools/releases/platform-tools</span> e lo si estrae in una cartella stabile, per esempio <code>C:\Android\platform-tools</code>.</li>
+<li><strong>Rendere disponibile il comando</strong>Si aggiunge la cartella <code>platform-tools</code> alla variabile PATH dell'utente e si verifica la versione in una nuova finestra di PowerShell.
+<div class="blocco-codice"><div class="titolo-codice">PowerShell</div><pre><code>$percorso = [Environment]::GetEnvironmentVariable("Path", "User")
+[Environment]::SetEnvironmentVariable("Path", "$percorso;C:\Android\platform-tools", "User")
+adb version</code></pre></div></li>
+<li><strong>Installare il driver USB</strong>Per i dispositivi Google si usa il Google USB Driver (Android Studio › Tools › SDK Manager › SDK Tools › Google USB Driver, oppure lo ZIP <code>usb_driver_r13-windows.zip</code>); per gli altri produttori si usa il driver Windows dell'OEM, per esempio Samsung: <span class="url">https://developer.samsung.com/galaxy/others/android-usb-driver-for-windows</span>. Su Windows il driver si installa da Gestione computer › Gestione dispositivi › Dispositivi portatili (o Altri dispositivi) › clic destro sul dispositivo › Aggiorna driver › «Cerca il software del driver nel computer» › cartella del driver. Non si modifica <code>android_winusb.inf</code>, perché provoca avvisi di sicurezza in installazione.</li>
+</ol>
+
+<h3>Preparazione del telefono</h3>
+<ol class="passi">
+<li><strong>Attivare le Opzioni sviluppatore</strong>Da Android 4.2 sono nascoste: si tocca sette volte «Numero build» fino al messaggio di conferma. Su Pixel: Impostazioni › Info sul telefono › Numero build; su Samsung Galaxy S8 e successivi: Impostazioni › Info sul telefono › Informazioni software › Numero build.</li>
+<li><strong>Attivare il Debug USB</strong>Android 9 (API 28) e successivi: Impostazioni › Sistema › Avanzate › Opzioni sviluppatore › Debug USB; Android 8.0 e 8.1: Impostazioni › Sistema › Opzioni sviluppatore › Debug USB; Android 7.1 e precedenti: Impostazioni › Opzioni sviluppatore › Debug USB.</li>
+<li><strong>Disattivare Auto Blocker sui Samsung Galaxy</strong>Su One UI 6.0 o successiva blocca i comandi inviati tramite cavo USB: Impostazioni › Sicurezza e privacy › Auto Blocker.</li>
+<li><strong>Collegare il cavo e autorizzare il PC</strong>Con Android 4.2.2 (API 17) o successivo, al collegamento il telefono chiede di accettare la chiave RSA del computer: lo si sblocca e si conferma. Senza questa autorizzazione nessun comando adb viene eseguito.</li>
+</ol>
+
+<h3>Comandi di installazione</h3>
+<div class="blocco-codice"><div class="titolo-codice">PowerShell</div><pre><code>adb devices -l
+adb install -r "C:\Download\MobileTools-1.0.0-build42.apk"
+adb install -r -g "C:\Download\MobileTools-1.0.0-build42.apk"
+adb -s R58N12345AB install -r "C:\Download\MobileTools-1.0.0-build42.apk"
+adb shell dumpsys package it.elettrondata.mobiletools | Select-String "versionCode"
+adb uninstall it.elettrondata.mobiletools</code></pre></div>
+<div class="tabella"><table><thead><tr><th>Comando o opzione</th><th>Effetto</th></tr></thead><tbody>
+<tr><td><code>adb devices -l</code></td><td>Elenca i dispositivi con numero di serie, stato (<code>device</code>, <code>offline</code>, <code>no device</code>) e dettagli</td></tr>
+<tr><td><code>adb install -r</code></td><td>Reinstalla un'app esistente mantenendone i dati</td></tr>
+<tr><td><code>adb install -d</code></td><td>Consente il downgrade del versionCode; nel codice di Android è ammesso solo se la build di sistema o l'app installata sono debuggable, quindi su un telefono commerciale non funziona per un'app di release</td></tr>
+<tr><td><code>adb install -g</code></td><td>Concede tutti i permessi elencati nel manifest</td></tr>
+<tr><td><code>adb install -t</code></td><td>Consente l'installazione di APK di prova</td></tr>
+<tr><td><code>adb install --incremental</code></td><td>Installa la parte necessaria all'avvio e trasmette il resto in background; richiede la firma v4 con il file <code>.idsig</code> accanto all'APK ed è supportata solo da alcuni dispositivi</td></tr>
+<tr><td><code>adb install-multiple</code></td><td>Installa insieme più APK, per esempio gli split di un'app</td></tr>
+<tr><td><code>adb -s &lt;seriale&gt;</code> o variabile <code>ANDROID_SERIAL</code></td><td>Sceglie il dispositivo quando ne sono collegati più di uno</td></tr>
+<tr><td><code>adb install --bypass-low-target-sdk-block</code></td><td>Solo per prove: aggira il blocco delle app con target SDK troppo basso su Android 14 e 15</td></tr>
+</tbody></table></div>
+<h4>Messaggi di errore più frequenti</h4>
+<div class="tabella"><table><thead><tr><th>Messaggio o sintomo</th><th>Causa</th><th>Rimedio</th></tr></thead><tbody>
+<tr><td>Nessun dispositivo elencato</td><td>Cavo di sola ricarica, driver USB assente, Debug USB disattivo, Auto Blocker attivo</td><td>Verificare cavo, driver e impostazioni descritti sopra</td></tr>
+<tr><td>Stato <code>unauthorized</code></td><td>La chiave RSA del PC non è stata accettata</td><td>Sbloccare il telefono e confermare la richiesta; se non compare, ricollegare il cavo</td></tr>
+<tr><td><code>adb: more than one device/emulator</code></td><td>Più dispositivi o emulatori collegati</td><td>Indicare il dispositivo con <code>-s</code></td></tr>
+<tr><td><code>INSTALL_FAILED_UPDATE_INCOMPATIBLE</code></td><td>Firma diversa da quella dell'app installata</td><td>Usare un APK firmato con la stessa chiave oppure disinstallare, con perdita dei dati locali</td></tr>
+<tr><td><code>INSTALL_FAILED_VERSION_DOWNGRADE</code></td><td>versionCode inferiore a quello installato</td><td>Installare una build con versionCode maggiore</td></tr>
+<tr><td><code>INSTALL_FAILED_DEPRECATED_SDK_VERSION</code></td><td>targetSdk inferiore al minimo ammesso (23 su Android 14, 24 su Android 15)</td><td>Ricompilare con un targetSdk aggiornato</td></tr>
+<tr><td><code>INSTALL_FAILED_OLDER_SDK</code></td><td>minSdk dell'app superiore alla versione di Android del dispositivo</td><td>Dispositivo non compatibile con l'app</td></tr>
+</tbody></table></div>
+
+<h3>Debug wireless (Wi-Fi)</h3>
+<p>Da Android 11 (API 30) per i telefoni, e da Android 13 (API 33) per TV e Wear OS, ADB funziona via Wi-Fi senza cavo. PC e telefono devono trovarsi sulla stessa rete; l'abbinamento si esegue una sola volta, con codice QR o codice di abbinamento.</p>
+<ol class="passi">
+<li><strong>Attivare il debug wireless</strong>Opzioni sviluppatore › Debug wireless; su Android 16 (API 36) il percorso è Impostazioni › Sistema › Opzioni sviluppatore › Debug wireless.</li>
+<li><strong>Avviare l'abbinamento con codice</strong>Si tocca la voce di abbinamento con codice («Pair device with pairing code») e si annotano indirizzo IP, porta di abbinamento e codice.</li>
+<li><strong>Abbinare il PC</strong>Si esegue <code>adb pair</code> con indirizzo e porta di abbinamento e si inserisce il codice.</li>
+<li><strong>Collegare e installare</strong>Si esegue <code>adb connect</code> con indirizzo e porta mostrati nella schermata principale del debug wireless, che di norma differisce dalla porta di abbinamento, poi si installa come via cavo.</li>
+</ol>
+<div class="blocco-codice"><div class="titolo-codice">PowerShell (indirizzi e porte di esempio)</div><pre><code>adb pair 192.168.1.50:37123
+adb connect 192.168.1.50:41234
+adb devices -l
+adb install -r "C:\Download\MobileTools-1.0.0-build42.apk"</code></pre></div>
+<p>Su Android 10 e precedenti serve un collegamento USB iniziale: <code>adb tcpip 5555</code>, poi, scollegato il cavo, <code>adb connect &lt;indirizzo IP&gt;:5555</code>. Con Platform-Tools 37.0.3 (novembre 2026) l'abbinamento si può fare anche con il codice QR mostrato nel terminale (<code>adb pair --qr</code>) e l'opzione <code>adb install --fastdeploy</code> è deprecata; con Android 17 e adb 37.0.0, adb Wi-Fi 2.0 ricollega automaticamente il dispositivo quando entra in una rete attendibile per il debug wireless.</p>
+<div class="nota attenzione"><span class="nota-titolo">Sicurezza</span><p>Il debug wireless espone un'interfaccia di amministrazione del telefono sulla rete locale: si attiva solo su reti aziendali fidate e si disattiva al termine del lavoro, insieme alle Opzioni sviluppatore quando non servono.</p></div>
+
+<h3>Lo script Install-AndroidApk.ps1 del repository</h3>
+<p>Il repository Mobile Tools contiene lo script <code>scripts\Install-AndroidApk.ps1</code>, che individua adb nell'SDK Android della postazione (file <code>MobileTools.local.props</code>, variabili <code>ANDROID_HOME</code> e <code>ANDROID_SDK_ROOT</code>, Visual Studio o percorsi noti), elenca i dispositivi collegati ed esegue <code>adb install -r</code>, mantenendo i dati dell'app già installata. Accetta un file <code>.apk</code>, l'archivio <code>.zip</code> dell'artefatto scaricato da GitHub Actions oppure una cartella, nella quale sceglie l'APK firmato più recente. Fornisce indicazioni specifiche quando nessun dispositivo è collegato, quando il debug USB non è autorizzato, quando sono collegati più dispositivi e quando l'installazione fallisce; termina con codice 0 se l'installazione riesce, 1 in caso contrario.</p>
+<div class="tabella"><table><thead><tr><th>Parametro</th><th>Uso</th></tr></thead><tbody>
+<tr><td><code>-Apk</code></td><td>Percorso del file <code>.apk</code>, dell'archivio <code>.zip</code> dell'artefatto o di una cartella; è anche il primo argomento posizionale</td></tr>
+<tr><td><code>-Cartella</code></td><td>Cartella in cui cercare l'APK firmato più recente, in alternativa a <code>-Apk</code></td></tr>
+<tr><td><code>-Seriale</code></td><td>Numero di serie del dispositivo, come riportato da <code>adb devices</code>; obbligatorio con più dispositivi collegati</td></tr>
+<tr><td><code>-SdkAndroid</code></td><td>Cartella dell'SDK Android che contiene <code>platform-tools\adb.exe</code>, se diversa da quella configurata</td></tr>
+<tr><td><code>-ConsentiVersioneInferiore</code></td><td>Aggiunge l'opzione <code>-d</code> di adb install, con i limiti descritti sopra</td></tr>
+<tr><td><code>-Avvia</code></td><td>Avvia l'app al termine dell'installazione</td></tr>
+<tr><td><code>-IdApplicazione</code></td><td>Identificativo dell'app per l'avvio e le indicazioni di disinstallazione; predefinito <code>it.elettrondata.mobiletools</code></td></tr>
+</tbody></table></div>
+<div class="blocco-codice"><div class="titolo-codice">PowerShell</div><pre><code>Set-Location "C:\Developers\Mobile Tools"
+Get-Help .\scripts\Install-AndroidApk.ps1 -Detailed
+.\scripts\Install-AndroidApk.ps1 -Apk "$env:USERPROFILE\Downloads\MobileTools-Android-APK.zip"
+.\scripts\Install-AndroidApk.ps1 -Apk "C:\Download\MobileTools-1.0.0-build42.apk" -Seriale R58N12345AB -Avvia
+.\scripts\Install-AndroidApk.ps1 -Cartella ".\src\MobileTools.App\bin\Release\net10.0-android" -Seriale emulator-5554 -Avvia</code></pre></div>
+<p>Se i criteri di esecuzione di PowerShell impediscono l'avvio di uno script scaricato, si sblocca il file con <code>Unblock-File</code> oppure lo si avvia con <code>powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\Install-AndroidApk.ps1 "&lt;percorso dell'APK&gt;"</code>.</p>
+
+<h3>File AAB: perché non si installano e come ottenere un APK</h3>
+<p>L'Android App Bundle è un formato di pubblicazione: contiene codice e risorse compilati e rimanda a Google Play la generazione e la firma degli APK ottimizzati per ogni configurazione di dispositivo. Da agosto 2021 le nuove app su Google Play devono essere pubblicate come AAB. Un file <code>.aab</code> non si apre quindi sul telefono né con <code>adb install</code>; inoltre le installazioni fuori da Play a cui manca uno degli split APK necessari falliscono su tutti i dispositivi certificati e su Android 10 (API 29) e successivi. Per ottenere APK installabili si usa <code>bundletool</code>, la cui ultima release è la 1.18.3 del 15/12/2025 (file <code>bundletool-all-1.18.3.jar</code>, eseguito con il runtime Java).</p>
+<p>Per Mobile Tools la conversione serve di rado: la configurazione Release produce sia AAB sia APK (<code>AndroidPackageFormats</code> uguale a <code>aab;apk</code>) e gli artefatti di GitHub Actions contengono già l'APK.</p>
+<ol class="passi">
+<li><strong>Generare l'insieme di APK firmato</strong>Senza i dati di firma bundletool usa una chiave di debug, e l'APK risultante non aggiorna la versione firmata con la chiave aziendale.
+<div class="blocco-codice"><div class="titolo-codice">PowerShell</div><pre><code>java -jar bundletool-all-1.18.3.jar build-apks --bundle=MobileTools.aab --output=MobileTools.apks --ks=C:\Chiavi\mobiletools-upload.keystore --ks-pass=file:C:\Chiavi\keystore.pwd --ks-key-alias=upload --key-pass=file:C:\Chiavi\key.pwd</code></pre></div></li>
+<li><strong>Installare sul dispositivo collegato</strong>bundletool sceglie gli APK adatti al dispositivo; con più dispositivi si aggiunge <code>--device-id=&lt;seriale&gt;</code>.
+<div class="blocco-codice"><div class="titolo-codice">PowerShell</div><pre><code>java -jar bundletool-all-1.18.3.jar install-apks --apks=MobileTools.apks</code></pre></div></li>
+<li><strong>In alternativa, generare un APK universale</strong>Con <code>--mode=universal</code> bundletool produce un solo APK con tutto il codice e le risorse, compatibile con tutte le configurazioni e più grande degli APK ottimizzati; include solo i moduli feature con <code>dist:fusing dist:include="true"</code>. Nell'archivio <code>.apks</code>, in formato ZIP, il file si chiama <code>universal.apk</code> e va estratto.
+<div class="blocco-codice"><div class="titolo-codice">PowerShell</div><pre><code>java -jar bundletool-all-1.18.3.jar build-apks --bundle=MobileTools.aab --output=MobileTools-universale.apks --mode=universal --ks=C:\Chiavi\mobiletools-upload.keystore --ks-pass=file:C:\Chiavi\keystore.pwd --ks-key-alias=upload --key-pass=file:C:\Chiavi\key.pwd
+Copy-Item MobileTools-universale.apks MobileTools-universale.zip
+Expand-Archive MobileTools-universale.zip -DestinationPath .\universale
+adb install -r .\universale\universal.apk</code></pre></div></li>
+</ol>
+<p>Altre varianti documentate: <code>--connected-device</code>, <code>--device-spec=&lt;file&gt;.json</code> e <code>bundletool get-device-spec --output=&lt;file&gt;.json</code>. <code>apksigner</code> non firma un app bundle: per l'AAB si usa <code>jarsigner</code>.</p>
+<div class="nota rischio"><span class="nota-titolo">Custodia della chiave</span><p>Keystore e file delle password stanno sempre fuori dal repository, che è pubblico: lo script <code>scripts\New-AndroidKeystore.ps1</code> crea il keystore in una cartella esterna, per impostazione predefinita <code>%USERPROFILE%\MobileTools-segreti</code>. I file delle password usati con bundletool si eliminano al termine dell'operazione.</p></div>
+<p class="fonte">Fonte: Google, «Android Debug Bridge (adb)», <span class="url">https://developer.android.com/tools/adb</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Configure on-device developer options», <span class="url">https://developer.android.com/studio/debug/dev-options</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «SDK Platform Tools release notes», <span class="url">https://developer.android.com/tools/releases/platform-tools</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Get the Google USB Driver», <span class="url">https://developer.android.com/studio/run/win-usb</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Install OEM USB drivers», <span class="url">https://developer.android.com/studio/run/oem-usb</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «PackageManagerServiceUtils.java» (AOSP, ramo main), <span class="url">https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Behavior changes: all apps – Android 14», <span class="url">https://developer.android.com/about/versions/14/behavior-changes-all</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Behavior changes: all apps – Android 15», <span class="url">https://developer.android.com/about/versions/15/behavior-changes-all</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «About Android App Bundles», <span class="url">https://developer.android.com/guide/app-bundle</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «bundletool», <span class="url">https://developer.android.com/tools/bundletool</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «google/bundletool – Releases», <span class="url">https://github.com/google/bundletool/releases</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Samsung, «Samsung Auto Blocker – Samsung Knox documentation», <span class="url">https://docs.samsungknox.com/admin/fundamentals/whitepaper/samsung-knox-mobile-security/system-security/samsung-auto-blocker/</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="verifica">
+<h2><span class="num">5</span>Android: regole in arrivo sulla verifica degli sviluppatori</h2>
+<p class="introduzione">Google richiede che sui dispositivi Android certificati si installino soltanto app registrate da sviluppatori verificati. Il requisito è attivo dal 30/09/2026 in quattro paesi; da gennaio 2027 si estende per gradi a tutti i paesi e a tutte le sorgenti di installazione, compresi gli APK aperti da file. La verifica riguarda l'identità dello sviluppatore e la coppia package name e chiave di firma, non il contenuto dell'app.</p>
+<div class="cifre">
+<div class="cifra"><span class="valore">30/09/2026</span><span class="etichetta">Protezioni attive negli store partecipanti di Brasile, Indonesia, Singapore e Thailandia</span></div>
+<div class="cifra"><span class="valore">Gennaio 2027</span><span class="etichetta">Inizio dell'estensione globale con sette distributori</span></div>
+<div class="cifra"><span class="valore">01/03/2027</span><span class="etichetta">Data di prontezza («target readiness») indicata da Google ai distributori</span></div>
+<div class="cifra"><span class="valore">Android 8</span><span class="etichetta">Versione minima (API 26) dei dispositivi certificati interessati</span></div>
+<div class="cifra"><span class="valore">25 USD</span><span class="etichetta">Account a distribuzione completa della Android Developer Console</span></div>
+<div class="cifra"><span class="valore">50</span><span class="etichetta">Dispositivi autorizzati per un account a distribuzione limitata</span></div>
+</div>
+
+<h3>Calendario</h3>
+<div class="tabella"><table><thead><tr><th>Data</th><th>Fase</th></tr></thead><tbody>
+<tr><td>25/08/2025</td><td>Annuncio del requisito. Google motiva la misura con oltre 50 volte più malware dalle sorgenti di sideloading via Internet che da Google Play; un post del 30/03/2026 riporta oltre 90 volte, su un'analisi diversa.</td></tr>
+<tr><td>Marzo 2026</td><td>Verifica aperta a tutti gli sviluppatori in Android Developer Console e Play Console.</td></tr>
+<tr><td>Agosto 2026</td><td>API per gli sviluppatori, account a distribuzione limitata e procedura «advanced flow» per gli utenti esperti.</td></tr>
+<tr><td>30/09/2026</td><td>Protezioni attive per chi installa dagli store partecipanti (Google Play, HONOR App Market, OPPO App Market, Samsung Galaxy Store, Palm Store, V-Appstore, GetApps) in Brasile, Indonesia, Singapore e Thailandia, su dispositivi certificati con Android 8 (API 26) o successivo. Termine entro cui gli sviluppatori Play dovevano registrare le app in Play Console per evitarne la rimozione da Google Play.</td></tr>
+<tr><td>19/11/2026</td><td>Annuncio dell'estensione 2027; il limite degli account a distribuzione limitata passa da 20 a 50 dispositivi.</td></tr>
+<tr><td>Gennaio 2027</td><td>Inizio dell'estensione globale con Google Play, Galaxy Store, Honor, Oppo, Xiaomi, Transsion e Vivo.</td></tr>
+<tr><td>Entro marzo 2027</td><td>Protezioni in vigore anche per gli altri store, secondo la guida per i distributori, che fissa al 01/03/2027 la data di prontezza.</td></tr>
+<tr><td>Mesi successivi</td><td>Estensione graduale «over several months» a tutti i paesi e a tutte le sorgenti d'installazione sui dispositivi certificati. Non esiste una data specifica per l'Italia o per l'Unione europea.</td></tr>
+</tbody></table></div>
+
+<h3>Che cosa cambia per APK, ADB e dispositivi gestiti</h3>
+<div class="tabella"><table><thead><tr><th>Situazione</th><th>Regola, quando la verifica è estesa al paese e alla sorgente</th></tr></thead><tbody>
+<tr><td>APK aperto dal gestore file o dal browser su un dispositivo certificato</td><td>Installabile solo se package name e chiave sono registrati da uno sviluppatore verificato; altrimenti solo con l'advanced flow attivo sul dispositivo</td></tr>
+<tr><td>Aggiornamento di un'app non registrata</td><td>Fallisce, salvo advanced flow attivo o installazione con ADB</td></tr>
+<tr><td>Installazione con ADB</td><td>Nessuna verifica né registrazione richiesta, anche per APK modificati sul proprio dispositivo; il periodo di attesa di 24 ore dell'advanced flow non si applica</td></tr>
+<tr><td>App distribuite dallo store dell'organizzazione su dispositivi gestiti</td><td>Esenti, perché approvate dall'amministratore IT; Google raccomanda comunque di registrarle, per le installazioni da altre sorgenti o su dispositivi non gestiti</td></tr>
+<tr><td>Fino all'estensione globale</td><td>Le app installate direttamente o da store non partecipanti non sono ancora soggette al requisito; nella fase iniziale l'applicazione riguarda solo smartphone e tablet nelle regioni selezionate</td></tr>
+<tr><td>Dispositivi non certificati</td><td>Le fonti ufficiali indicano solo i dispositivi certificati; il comportamento sugli altri non è documentato</td></tr>
+<tr><td>Dispositivi in paesi sottoposti a sanzioni complete</td><td>I controlli non vengono eseguiti</td></tr>
+</tbody></table></div>
+
+<h3>La registrazione nella Android Developer Console</h3>
+<p>Chi pubblica anche su Google Play usa la Play Console, dove le app con Play App Signing sono registrate automaticamente (circa il 99% delle app su Play) e dove si possono registrare anche le app distribuite fuori da Play. Chi distribuisce soltanto fuori da Play usa la Android Developer Console, all'indirizzo <span class="url">https://android.google.com/developerconsole</span>.</p>
+<ol class="passi">
+<li><strong>Preparare i requisiti dell'organizzazione</strong>Numero D-U-N-S, gratuito presso Dun &amp; Bradstreet, con rilascio che può richiedere fino a 28 giorni; sito web verificato con Google Search Console; documenti ufficiali dell'organizzazione, che variano per paese (la pagina ufficiale riporta esempi per gli Stati Uniti, non l'elenco per l'Italia); email e telefono verificati con codice OTP.</li>
+<li><strong>Creare l'account a distribuzione completa</strong>Costa 25 USD; con i dati pronti la procedura richiede circa 10 minuti. Modalità di pagamento ed eventuale IVA per l'Italia non sono indicate nelle pagine ufficiali consultate.</li>
+<li><strong>Ricavare l'impronta SHA-256 del certificato di firma</strong>
+<div class="blocco-codice"><div class="titolo-codice">PowerShell (JDK e build-tools nel PATH)</div><pre><code>keytool -list -v -keystore "$env:USERPROFILE\MobileTools-segreti\mobiletools-upload.keystore" -alias upload
+apksigner verify --print-certs "C:\Download\MobileTools-1.0.0-build42.apk"</code></pre></div></li>
+<li><strong>Registrare il package name</strong>Nella pagina Packages si inserisce il package name, per Mobile Tools <code>it.elettrondata.mobiletools</code>, e l'impronta SHA-256 del certificato; lo stato diventa «In review». La console consente di aggiungere e verificare più chiavi per lo stesso package, per esempio la chiave di caricamento e la chiave di firma di Google Play.</li>
+<li><strong>Dimostrare la titolarità dei package esistenti</strong>Si carica un APK firmato con la chiave privata che contiene, nella cartella <code>assets</code>, lo snippet fornito dalla console; a esito positivo lo stato diventa «Registered».</li>
+<li><strong>Controllare lo stato</strong>Nella scheda dei package della console, in Android Studio (da Panda 4) alla generazione dell'APK o dell'AAB firmato, oppure con la Android Developer ID Status API; la Android Developer Console API consente di registrare in automatico dai sistemi di integrazione continua.</li>
+</ol>
+<p>Per i package name contesi ha la precedenza chi detiene oltre il 50% delle installazioni note; altrimenti chi ne ha almeno 50; in mancanza vale l'ordine di arrivo.</p>
+<div class="nota attenzione"><span class="nota-titolo">La chiave deve essere stabile</span><p>La registrazione lega il package name a una o più chiavi di firma: una chiave di debug che cambia a ogni compilazione non è utilizzabile. Se la chiave di firma va perduta, il package non si può più registrare.</p></div>
+
+<h3>L'advanced flow per gli utenti esperti</h3>
+<p>Per installare app di sviluppatori non verificati l'utente esegue una procedura una tantum: attiva le Opzioni sviluppatore; in Impostazioni › Sistema › Opzioni sviluppatore sceglie «Allow apps from unverified developers»; conferma di non essere guidato da terzi; riavvia e si autentica; attende un periodo protettivo di 24 ore; conferma con biometria o PIN; sceglie l'attivazione per 7 giorni o a tempo indeterminato. A ogni installazione resta un avviso con il pulsante «Install anyway». Dopo l'attivazione le Opzioni sviluppatore si possono disattivare.</p>
+<div class="nota rischio"><span class="nota-titolo">Non è una soluzione per i clienti</span><p>La procedura è progettata per resistere all'ingegneria sociale: chiedere a un cliente di eseguirla riproduce lo schema che Google intende bloccare e trasferisce sull'utente il rischio di installare software non verificato.</p></div>
+
+<h3>Che cosa deve fare Elettrondata e quando</h3>
+<ol class="passi">
+<li><strong>Entro dicembre 2026: scegliere la console e avviare il D-U-N-S</strong>Play Console se le app sono pubblicate anche su Google Play, Android Developer Console se sono distribuite solo fuori da Play. Il numero D-U-N-S, se l'azienda non lo possiede, va richiesto subito, perché il rilascio può richiedere fino a 28 giorni.</li>
+<li><strong>Entro dicembre 2026: fissare le chiavi</strong>Per Mobile Tools e per ogni app distribuita come APK si crea o si individua la chiave definitiva (per Mobile Tools con <code>scripts\New-AndroidKeystore.ps1</code>), con copia di sicurezza in un archivio protetto.</li>
+<li><strong>Gennaio 2027: verificare l'identità e registrare</strong>Verifica dell'organizzazione e registrazione di ogni package name con le relative impronte SHA-256, comprese quelle della chiave di firma di Google Play per le app pubblicate anche sullo store.</li>
+<li><strong>Entro il 01/03/2027: completare la registrazione</strong>Tutte le app consegnate come APK a tecnici e clienti risultano «Registered»: è la data indicata da Google ai distributori per la prontezza.</li>
+<li><strong>In seguito: mantenere</strong>Ogni nuova app e ogni nuova chiave si registrano prima della prima consegna; ADB resta disponibile per sviluppo e laboratorio; per i dispositivi gestiti la registrazione resta raccomandata.</li>
+</ol>
+<div class="nota rischio"><span class="nota-titolo">Rischio</span><p>Senza registrazione, quando l'estensione raggiungerà l'Italia gli APK di Elettrondata non si installeranno né si aggiorneranno più sui dispositivi certificati dei clienti, salvo ADB o advanced flow. Google non ha pubblicato una data per l'Italia: il calendario va ricontrollato almeno una volta al mese sulla pagina ufficiale <span class="url">https://developer.android.com/developer-verification</span>.</p></div>
+<details><summary>Punti non verificati</summary>
+<ul>
+<li>Nessuna fonte ufficiale indica la data di applicazione in Italia o nell'Unione europea.</li>
+<li>Il 01/03/2027 compare nella guida per i distributori come «Target readiness» e, nei modelli di email, come scadenza per la registrazione; non è chiaro se coincida con l'entrata in vigore per tutti gli store.</li>
+<li>Il Centro assistenza della Android Developer Console elencava come paesi iniziali solo Indonesia, Singapore e Thailandia; developer.android.com e il blog del 19/11/2026 includono anche il Brasile.</li>
+<li>La distribuzione del servizio di sistema «Android Developer Verifier» è datata aprile 2026 in un post ufficiale e giugno 2026 in un altro; la versione minima di Google Play services richiesta non è indicata.</li>
+<li>Le interrogazioni al Parlamento europeo E-000971/2026 ed E-001419/2026 sulla compatibilità della misura con l'articolo 6(4) del Digital Markets Act sono riportate da fonti secondarie; testo e risposta della Commissione non sono stati verificati.</li>
+</ul>
+</details>
+<p class="fonte">Fonte: Google, «A new layer of security for certified Android devices», <span class="url">https://android-developers.googleblog.com/2025/08/elevating-android-security.html</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android developer verification», <span class="url">https://developer.android.com/developer-verification</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android developer verification – Guides», <span class="url">https://developer.android.com/developer-verification/guides</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Frequently asked questions – Android developer verification», <span class="url">https://developer.android.com/developer-verification/guides/faq</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Expanding Android developer verification in 2027», <span class="url">https://developer.android.com/blog/posts/android-developer-verification-2027</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Resources for app distributors – Android developer verification», <span class="url">https://developer.android.com/developer-verification/guides/distributor-resources</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android Developer Console guide», <span class="url">https://developer.android.com/developer-verification/guides/android-developer-console</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Full distribution account», <span class="url">https://developer.android.com/developer-verification/guides/full-distribution</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Limited distribution accounts», <span class="url">https://developer.android.com/developer-verification/guides/limited-distribution</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android developer verification: Building a safer ecosystem together», <span class="url">https://android-developers.googleblog.com/2026/06/android-developer-verification.html</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android developer verification rolling out to all developers on Play Console and Android Developer Console», <span class="url">https://developer.android.com/blog/posts/android-developer-verification-rolling-out-to-all-developers-on-play-console-and-android-developer-console</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Allow app installs from unverified developers», <span class="url">https://support.google.com/android/answer/17588095</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="android-azienda">
+<h2><span class="num">6</span>Android in azienda: EMM, Managed Google Play e distribuzione ai tester</h2>
+<p class="introduzione">Quando i dispositivi appartengono all'azienda, la via corretta non è il file APK ma un sistema EMM o MDM collegato ad Android Enterprise: l'app si pubblica una volta e il sistema la installa e la aggiorna da remoto, senza intervento dell'utente e senza i vincoli della verifica degli sviluppatori. Per il collaudo con tester esterni al gruppo di sviluppo esistono invece servizi di distribuzione dedicati.</p>
+<div class="griglia2">
+<div class="riquadro"><h4>App private in Managed Google Play da Intune</h4>
+<ul>
+<li>Si pubblicano dall'interfaccia di Intune caricando solo APK e titolo, senza account sviluppatore Google e senza quota di registrazione.</li>
+<li>Diventano gestibili in circa 10 minuti e sono visibili solo al tenant; non possono mai diventare pubbliche.</li>
+<li>Il package name deve essere univoco a livello globale in Google Play; l'APK non deve essere debuggable.</li>
+<li>Al massimo 15 app private caricate al giorno, web app comprese; eliminare un'app non libera il package name; Google raccomanda l'AAB, ma è accettato anche l'APK.</li>
+<li>Limite delle policy di Android Management API: 3.000 app per dispositivo.</li>
+</ul></div>
+<div class="riquadro"><h4>APK line-of-business diretto in Intune</h4>
+<ul>
+<li>Supportato solo su dispositivi Android Enterprise completamente gestiti (fully managed) e dedicati.</li>
+<li>Se la stessa app è assegnata sia da Managed Google Play sia come APK diretto, viene installata la versione caricata in Intune; con più versioni assegnate si installa la più alta.</li>
+<li>Per distribuire un aggiornamento occorre incrementare <code>android:versionCode</code>.</li>
+</ul></div>
+<div class="riquadro"><h4>App personalizzate con Android Management API</h4>
+<ul>
+<li>Un EMM può installare e disinstallare da remoto APK non distribuiti da Play con <code>installType</code> «CUSTOM» nella policy e il comando <code>InstallCustomApp</code> dell'AMAPI SDK, dalla versione 1.6.0-rc01.</li>
+<li>Funzione supportata solo su dispositivi completamente gestiti; riguarda i fornitori di EMM, non l'utente.</li>
+</ul></div>
+<div class="riquadro"><h4>Firebase App Distribution</h4>
+<ul>
+<li>Distribuisce build preliminari (APK, AAB, IPA) a tester invitati via email; caricamento da console, Firebase CLI, Gradle o fastlane.</li>
+<li>Fino a 500 tester per progetto e 200 per gruppo (aumento richiedibile senza costi); file fino a 2048 MiB; ogni release resta disponibile 150 giorni; al massimo 1.000 release per app; inviti validi 30 giorni.</li>
+<li>Il tester accetta l'invito, installa facoltativamente l'app Firebase App Tester con lo stesso account Google e, se richiesto, abilita l'installazione da origini sconosciute.</li>
+<li>Per gli AAB occorre collegare l'app Firebase a un'app Google Play, che elabora il bundle tramite la condivisione interna.</li>
+</ul></div>
+<div class="riquadro"><h4>Google Play, test interno</h4>
+<ul>
+<li>Fino a 100 tester per app; una nuova build è disponibile ai tester in pochi minuti e può non essere soggetta alle revisioni standard.</li>
+<li>Ogni tester aderisce con il link di adesione; richiede l'account Google Play Console.</li>
+<li>L'app arriva con la firma di Google Play, quindi le versioni successive si aggiornano normalmente dallo store.</li>
+</ul></div>
+<div class="riquadro"><h4>Verifica degli sviluppatori</h4>
+<ul>
+<li>Le app distribuite dallo store dell'organizzazione su dispositivi gestiti sono esenti.</li>
+<li>Firebase App Distribution installa da una sorgente diversa da uno store: le fonti indicano che l'estensione globale coprirà tutte le sorgenti di installazione, quindi l'app distribuita ai tester va registrata.</li>
+</ul></div>
+</div>
+<h3>Quando usarli</h3>
+<div class="tabella"><table><thead><tr><th>Esigenza</th><th>Strumento consigliato</th><th>Motivo</th></tr></thead><tbody>
+<tr><td>Dispositivi aziendali dei tecnici, gestiti con Android Enterprise</td><td>App privata in Managed Google Play tramite l'EMM</td><td>Installazione e aggiornamento remoti; nessun permesso da concedere sul telefono; esenzione dalla verifica</td></tr>
+<tr><td>Terminali dedicati (chioschi, dispositivi di reparto)</td><td>App privata o APK line-of-business diretto in Intune</td><td>Gestione centralizzata della versione installata</td></tr>
+<tr><td>Dispositivi personali con profilo di lavoro</td><td>App privata nel profilo di lavoro tramite l'EMM</td><td>Nel profilo di lavoro l'installazione da origini sconosciute è bloccata di default</td></tr>
+<tr><td>Cliente con un proprio EMM</td><td>APK firmato consegnato al cliente, che lo pubblica come app privata nel proprio tenant</td><td>Il cliente mantiene il controllo dei propri dispositivi</td></tr>
+<tr><td>Collaudo con tester esterni al gruppo di sviluppo, senza EMM</td><td>Firebase App Distribution</td><td>Inviti via email, storico delle release, nessun costo</td></tr>
+<tr><td>Collaudo prima della pubblicazione su Google Play</td><td>Test interno di Google Play</td><td>Stessa firma della versione di produzione, aggiornamenti dallo store</td></tr>
+</tbody></table></div>
+<p class="fonte">Fonte: Microsoft, «Add an Android line-of-business app to Microsoft Intune», <span class="url">https://learn.microsoft.com/en-us/intune/app-management/deployment/add-lob-android</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Microsoft, «Add and assign Managed Google Play apps to Android Enterprise devices», <span class="url">https://learn.microsoft.com/en-us/intune/app-management/deployment/add-managed-google-play</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Publish private apps – Managed Google Play Help», <span class="url">https://support.google.com/googleplay/work/answer/9146439</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Manage custom apps with AMAPI», <span class="url">https://developers.google.com/android/management/manage-custom-apps</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «App Distribution troubleshooting &amp; FAQ», <span class="url">https://firebase.google.com/docs/app-distribution/troubleshooting</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Firebase Pricing», <span class="url">https://firebase.google.com/pricing</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Get set up as a tester with App Distribution», <span class="url">https://firebase.google.com/docs/app-distribution/get-set-up-as-a-tester?platform=android</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Distribute Android apps to testers using the Firebase console», <span class="url">https://firebase.google.com/docs/app-distribution/android/distribute-console</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Set up an open, closed, or internal test», <span class="url">https://support.google.com/googleplay/android-developer/answer/9845334</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Android 8.0 Behavior Changes», <span class="url">https://developer.android.com/about/versions/oreo/android-8.0-changes</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Frequently asked questions – Android developer verification», <span class="url">https://developer.android.com/developer-verification/guides/faq</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="ios">
+<h2><span class="num">7</span>iOS: le vie ufficiali</h2>
+<p class="introduzione">Su iPhone e iPad non esiste l'equivalente dell'apertura di un APK: ogni app deve essere firmata con un certificato rilasciato da Apple e autorizzata da un provisioning profile. Le vie ufficiali sono TestFlight, la distribuzione Ad Hoc, i profili di sviluppo, l'Apple Developer Enterprise Program, le app personalizzate e le app non in elenco. Compilazione e firma richiedono macOS: per Mobile Tools le esegue il runner macOS di GitHub Actions.</p>
+<div class="cifre">
+<div class="cifra"><span class="valore">99 USD</span><span class="etichetta">Apple Developer Program, per anno di iscrizione</span></div>
+<div class="cifra"><span class="valore">299 USD</span><span class="etichetta">Apple Developer Enterprise Program, per anno di iscrizione</span></div>
+<div class="cifra"><span class="valore">100</span><span class="etichetta">Tester interni TestFlight</span></div>
+<div class="cifra"><span class="valore">10.000</span><span class="etichetta">Tester esterni TestFlight per app</span></div>
+<div class="cifra"><span class="valore">90 giorni</span><span class="etichetta">Durata massima di una build TestFlight</span></div>
+<div class="cifra"><span class="valore">100</span><span class="etichetta">Dispositivi per famiglia di prodotto per anno, sviluppo e prove insieme</span></div>
+</div>
+
+<h3>Prerequisiti comuni</h3>
+<ul>
+<li><strong>Apple Developer Program come organizzazione</strong>: 99 USD per anno di iscrizione; il prezzo può variare per regione ed è mostrato in valuta locale durante l'iscrizione (l'importo in euro per l'Italia non è stato verificato). Servono il numero D-U-N-S (escluse le amministrazioni pubbliche), lo status di entità giuridica (non sono accettati nomi commerciali né filiali) e un sito web pubblico; serve un Apple Account con autenticazione a due fattori.</li>
+<li><strong>App ID esplicito</strong> uguale al bundle identifier, che in un progetto .NET MAUI coincide con la proprietà <code>ApplicationId</code>: per Mobile Tools <code>it.elettrondata.mobiletools</code>.</li>
+<li><strong>Certificato Apple Distribution</strong> con la relativa chiave privata. Da Windows la richiesta di firma (CSR) si genera con <code>scripts\New-AppleSigningRequest.ps1</code>, senza Mac.</li>
+<li><strong>Compilazione e firma su macOS</strong>: sul runner macOS di GitHub Actions, con il job <code>ios-firmato</code> del workflow <code>release.yml</code>, oppure su un Mac con il comando seguente. L'IPA viene prodotto nella cartella <code>bin/Release/net10.0-ios/ios-arm64/publish/</code>; il tipo di provisioning profile determina il canale (App Store, Ad Hoc, in-house).</li>
+</ul>
+<div class="blocco-codice"><div class="titolo-codice">Terminale del Mac o runner macOS</div><pre><code>dotnet publish src/MobileTools.App/MobileTools.App.csproj -f net10.0-ios -c Release -p:ArchiveOnBuild=true -p:RuntimeIdentifier=ios-arm64 -p:CodesignKey="Apple Distribution: Elettrondata S.r.l. (TEAMID)" -p:CodesignProvision="Mobile Tools Ad Hoc"</code></pre></div>
+
+<h3>TestFlight</h3>
+<div class="tabella"><table><thead><tr><th>Aspetto</th><th>Tester interni</th><th>Tester esterni</th></tr></thead><tbody>
+<tr><td>Chi</td><td>Utenti di App Store Connect con ruolo Account Holder, Admin, App Manager, Developer o Marketing</td><td>Chiunque, invitato via email o con link pubblico</td></tr>
+<tr><td>Numero massimo</td><td>100</td><td>10.000 per app</td></tr>
+<tr><td>Revisione</td><td>Nessuna</td><td>TestFlight App Review sulla prima build aggiunta a un gruppo; le build successive della stessa versione possono non richiederla</td></tr>
+<tr><td>Consegna</td><td>Automatica al gruppo con «Enable automatic distribution» (le build di Xcode Cloud vanno aggiunte a mano)</td><td>Build aggiunta al gruppo</td></tr>
+<tr><td>Durata della build</td><td>90 giorni</td><td>90 giorni</td></tr>
+</tbody></table></div>
+<p>Altri limiti: fino a 100 build condivise, anche in prova contemporanea; ogni tester accede alle build su un massimo di 30 dispositivi; fino a sei build inviate alla revisione in 24 ore, con una sola build per versione in revisione alla volta; un gruppo esterno richiede prima un gruppo interno; le build caricate come «TestFlight Internal Only» vanno solo ai gruppi interni; i Managed Apple Account creati in domini riservati non possono provare le build. Il link pubblico si crea con «Create Public Link», scegliendo «Open to Anyone» o «Filter by Criteria» (intervallo di versioni del sistema, tipo di dispositivo), e con «Set Limit» si fissa un tetto da 1 a 10.000 tester; Apple avverte che chiunque può inoltrare il link. Se una build non viene fatta scadere e l'app viene pubblicata sull'App Store, i tester possono continuare a provarla.</p>
+<h4>Passi per distribuire con TestFlight</h4>
+<ol class="passi">
+<li><strong>Registrare l'App ID e creare il record dell'app</strong>In Certificates, Identifiers &amp; Profiles si registra l'App ID esplicito <code>it.elettrondata.mobiletools</code>; in App Store Connect si crea la nuova app con lo stesso bundle ID.</li>
+<li><strong>Preparare la firma App Store</strong>Si creano il certificato Apple Distribution e un provisioning profile di distribuzione App Store per l'App ID.</li>
+<li><strong>Compilare e caricare la build</strong>Il job <code>ios-firmato</code> produce l'IPA e, se sono configurati i segreti della chiave dell'App Store Connect API, lo carica su App Store Connect; in alternativa l'IPA si carica con l'app Transporter su un Mac. Terminata l'elaborazione, la build compare nella scheda TestFlight.</li>
+<li><strong>Distribuire ai tester interni</strong>Si crea un gruppo interno, si aggiungono gli utenti di App Store Connect (massimo 100) e, se utile, si attiva la distribuzione automatica.</li>
+<li><strong>Preparare i tester esterni</strong>Si compilano la descrizione della beta, l'email per il feedback e le informazioni per la revisione (Beta App Review Information); si crea il gruppo esterno, si aggiunge la build e la si invia alla TestFlight App Review.</li>
+<li><strong>Invitare</strong>Via email oppure con link pubblico, impostando criteri e limite del numero di tester.</li>
+<li><strong>Installare sul dispositivo</strong>Il tester installa l'app gratuita TestFlight dall'App Store, apre l'invito o il link, accetta e installa. Il feedback si invia dall'app TestFlight o con uno screenshot dentro l'app (TestFlight 2.3 o successivo).</li>
+<li><strong>Rinnovare prima della scadenza</strong>Ogni build scade dopo 90 giorni: prima della scadenza si carica una nuova build.</li>
+</ol>
+
+<h3>Distribuzione Ad Hoc</h3>
+<p>La distribuzione Ad Hoc consente di provare l'app su dispositivi noti senza la revisione di Apple. I membri dell'Apple Developer Program e dell'Enterprise Program possono registrare fino a 100 dispositivi per famiglia di prodotto (iPhone, iPad, Apple Watch, Apple TV, Apple Vision Pro, Mac, iPod touch) per anno di iscrizione, per sviluppo e prove insieme; disattivare un dispositivo durante l'anno non libera il posto. All'inizio del nuovo anno di iscrizione Account Holder, Admin e App Manager possono togliere dispositivi dall'elenco e riportare il conteggio a 100. Un profilo Ad Hoc può contenere un sottoinsieme dei dispositivi registrati e l'app si avvia solo su quelli: aggiungere un dispositivo richiede un profilo aggiornato e un nuovo IPA firmato con quel profilo.</p>
+<ul>
+<li><strong>Scadenza</strong>: ogni profilo ha una data di scadenza che di norma non supera un anno; Apple non pubblica la durata esatta per ciascun tipo. Il rapporto diagnostico di Mobile Tools mostra nome del profilo, scadenza, numero di dispositivi registrati e indicazione «Valido per tutti i dispositivi».</li>
+<li><strong>Controllo di rete al primo avvio</strong>: per le iscrizioni create dopo il 6 giugno 2021, le app firmate per sviluppo o Ad Hoc contattano il servizio <span class="url">https://ppq.apple.com</span> al primo avvio e, se non lo raggiungono, possono non avviarsi. Per lavorare senza rete esiste un profilo «offline» valido 7 giorni; oltre 30 giorni senza rete dal primo avvio serve un'estensione da chiedere ad Apple.</li>
+<li><strong>Raccolta degli UDID</strong>: dal Finder di un Mac (dispositivo collegato, selezionato in Posizioni, clic sulla riga delle informazioni fino a mostrare l'UDID, «Copy UDID») o da Device Hub di Xcode (Inspector › Info › UDID). Apple non documenta una procedura per Windows.</li>
+</ul>
+<div class="tabella"><table><thead><tr><th>Metodo di installazione</th><th>Requisiti</th><th>Note</th></tr></thead><tbody>
+<tr><td>Pagina web HTTPS (itms-services)</td><td>Server HTTPS con certificato attendibile per il dispositivo; manifest <code>.plist</code>; IPA Ad Hoc</td><td>Non serve alcun computer all'utente. Xcode Help indica l'opzione «Include manifest for over-the-air installation» per i metodi Ad Hoc, Enterprise e Development; la guida Apple al meccanismo tratta il caso delle app in-house</td></tr>
+<tr><td>Apple Configurator su Mac</td><td>Apple Configurator 2.21 richiede macOS 15.7 o successivo; cavo USB</td><td>Add › Apps › «Choose from my Mac»; anche su più dispositivi o tramite Blueprint</td></tr>
+<tr><td>Device Hub di Xcode su Mac</td><td>Xcode</td><td>Apps inspector › «+» › file <code>.ipa</code> › Open</td></tr>
+<tr><td>MDM (per esempio Microsoft Intune)</td><td>Dispositivi iscritti all'MDM</td><td>Intune accetta IPA line-of-business fino a 2 GB e avvisa 30 giorni prima della scadenza del profilo; per aggiornare occorre cambiare <code>CFBundleVersion</code> e <code>CFBundleShortVersionString</code>; la pagina Microsoft indica come prerequisito l'Apple Developer Enterprise Program</td></tr>
+</tbody></table></div>
+<h4>Passi per l'installazione Ad Hoc via web</h4>
+<ol class="passi">
+<li><strong>Raccogliere gli UDID</strong>Per ogni dispositivo si annotano UDID e un nome riconoscibile.</li>
+<li><strong>Registrare i dispositivi</strong>Certificates, Identifiers &amp; Profiles › Devices › «+», singolarmente oppure caricando un file con nomi e UDID.</li>
+<li><strong>Creare il profilo Ad Hoc</strong>Profiles › «+» › Ad Hoc › App ID › eventuale profilo offline › certificato di distribuzione › dispositivi da includere › nome del profilo › Generate.</li>
+<li><strong>Compilare e firmare l'IPA</strong>Con il profilo appena creato, sul runner macOS (segreto del profilo Ad Hoc nel job <code>ios-firmato</code>) o su un Mac.</li>
+<li><strong>Preparare il manifest</strong>Il manifest è un property list XML con le chiavi documentate da Apple: <code>items</code>, <code>assets</code> con <code>kind</code> uguale a <code>software-package</code> e l'indirizzo HTTPS dell'IPA, <code>metadata</code> con <code>bundle-identifier</code>, <code>bundle-version</code>, <code>kind</code> uguale a <code>software</code> e <code>title</code>.
+<div class="blocco-codice"><div class="titolo-codice">manifest.plist</div><pre><code>&lt;?xml version="1.0" encoding="UTF-8"?&gt;
+&lt;plist version="1.0"&gt;
+&lt;dict&gt;
+  &lt;key&gt;items&lt;/key&gt;
+  &lt;array&gt;
+    &lt;dict&gt;
+      &lt;key&gt;assets&lt;/key&gt;
+      &lt;array&gt;
+        &lt;dict&gt;
+          &lt;key&gt;kind&lt;/key&gt;
+          &lt;string&gt;software-package&lt;/string&gt;
+          &lt;key&gt;url&lt;/key&gt;
+          &lt;string&gt;https://download.example.com/mobiletools/MobileTools.ipa&lt;/string&gt;
+        &lt;/dict&gt;
+      &lt;/array&gt;
+      &lt;key&gt;metadata&lt;/key&gt;
+      &lt;dict&gt;
+        &lt;key&gt;bundle-identifier&lt;/key&gt;
+        &lt;string&gt;it.elettrondata.mobiletools&lt;/string&gt;
+        &lt;key&gt;bundle-version&lt;/key&gt;
+        &lt;string&gt;1.0.0&lt;/string&gt;
+        &lt;key&gt;kind&lt;/key&gt;
+        &lt;string&gt;software&lt;/string&gt;
+        &lt;key&gt;title&lt;/key&gt;
+        &lt;string&gt;Mobile Tools&lt;/string&gt;
+      &lt;/dict&gt;
+    &lt;/dict&gt;
+  &lt;/array&gt;
+&lt;/dict&gt;
+&lt;/plist&gt;</code></pre></div></li>
+<li><strong>Pubblicare su HTTPS</strong>IPA, manifest e pagina di download si pubblicano su un sito il cui indirizzo inizia con HTTPS e il cui certificato è considerato attendibile dal dispositivo: un certificato autofirmato senza ancora attendibile fa fallire l'installazione. Sul server si configurano i tipi MIME <code>application/octet-stream</code> per <code>.ipa</code> e <code>text/xml</code> per <code>.plist</code>; Apple riporta la stessa configurazione anche per IIS, quindi il server può essere Windows.</li>
+<li><strong>Inserire il collegamento al manifest</strong>Il collegamento punta al manifest, mai direttamente all'IPA.
+<div class="blocco-codice"><div class="titolo-codice">HTML della pagina di download</div><pre><code>&lt;a &#104;ref="itms-services://?action=download-manifest&amp;url=https://download.example.com/mobiletools/manifest.plist"&gt;Installa Mobile Tools&lt;/a&gt;</code></pre></div></li>
+<li><strong>Installare sul dispositivo</strong>Si apre la pagina con Safari, si tocca il collegamento e si conferma l'installazione. Al primo avvio il dispositivo deve essere collegato a Internet per il controllo del profilo.</li>
+<li><strong>Aggiornare</strong>Le app installate a mano non si aggiornano da sole: per ogni nuova versione si pubblicano un nuovo IPA e il manifest aggiornato e l'utente tocca di nuovo il collegamento.</li>
+</ol>
+<div class="nota attenzione"><span class="nota-titolo">Modalità sviluppatore</span><p>Apple richiede la modalità sviluppatore per eseguire app da Xcode e per installare con Apple Configurator un file <code>.ipa</code> firmato per lo sviluppo; non riguarda App Store e TestFlight. La documentazione non dice in modo esplicito se serva per gli IPA Ad Hoc installati via web. Se il dispositivo la richiede, si attiva in Impostazioni › Privacy e sicurezza › Modalità sviluppatore, con riavvio e conferma tramite il codice del dispositivo; la voce compare solo se il dispositivo è stato abbinato a un Mac.</p></div>
+
+<h3>Profili di sviluppo e provisioning gratuito con Apple Account</h3>
+<p>Con un Apple Account senza iscrizione a un programma, Xcode lavora come «Personal Team»: si registrano fino a 10 App ID e fino a 3 dispositivi, entrambi con scadenza di 7 giorni, e si installano fino a 3 app per dispositivo; i profili scadono 7 giorni dopo l'emissione e l'app va poi ricompilata e reinstallata. Con gli strumenti Apple la via richiede Xcode su un Mac e la modalità sviluppatore sul dispositivo; da un PC Windows la stessa firma gratuita si ottiene con strumenti di terze parti, secondo la procedura del <a href="#prova">capitolo 2</a>. È adatta solo alle prove personali, non alla distribuzione.</p>
+
+<h3>Apple Developer Enterprise Program</h3>
+<p>Il programma serve soltanto all'uso e alla distribuzione interni di app proprietarie, nei casi che App Store, app personalizzate tramite Apple Business, Ad Hoc o TestFlight non coprono adeguatamente; per la maggior parte delle organizzazioni Apple indica come opzione corretta l'Apple Developer Program standard. Costa 299 USD per anno di iscrizione o l'equivalente in valuta locale. Requisiti:</p>
+<ul>
+<li>almeno 100 dipendenti, status di entità giuridica, numero D-U-N-S, sito web pubblico con dominio proprio;</li>
+<li>sistemi che garantiscano che solo i dipendenti scarichino le app;</li>
+<li>superamento del colloquio di verifica di Apple e di un processo di valutazione continua, con nuova verifica a ogni rinnovo;</li>
+<li>un Apple Account con autenticazione a due fattori, diverso da quello di un eventuale account dell'Apple Developer Program. Apple può respingere la domanda a sua discrezione.</li>
+</ul>
+<p>Un'app enterprise installata a mano si apre solo dopo che l'utente ha dichiarato attendibile lo sviluppatore in Impostazioni › Generali › VPN e gestione dispositivi, sezione App aziendale; da iOS 18, iPadOS 18 e visionOS 2 si tocca «Consenti e riavvia» (Allow &amp; Restart) e il dispositivo si riavvia. Serve una connessione Internet per verificare il certificato, che il dispositivo riverifica periodicamente raggiungendo <code>ocsp.apple.com</code>; con un MDM l'attendibilità si stabilisce automaticamente. Se il certificato di distribuzione in-house scade o viene revocato, le app firmate con esso non si avviano più e occorre distribuire una nuova versione firmata con un nuovo certificato.</p>
+<div class="nota rischio"><span class="nota-titolo">Rischio</span><p>Il programma ammette solo l'uso da parte dei dipendenti: non si usa per distribuire app ai clienti. La revoca o la mancata conferma al rinnovo bloccano in un solo momento tutte le app firmate con il certificato aziendale.</p></div>
+
+<h3>App personalizzate con Apple Business e app non in elenco</h3>
+<p>Il 24 marzo 2026 Apple ha annunciato Apple Business, piattaforma gratuita con MDM integrato, disponibile dal 14 aprile 2026 in più di 200 paesi e regioni, che sostituisce Apple Business Manager, Apple Business Essentials e Apple Business Connect.</p>
+<ol class="passi">
+<li><strong>Rendere l'app privata</strong>In App Store Connect, Pricing and Availability › App Distribution Methods › Private, si indica l'Organization ID dell'organizzazione cliente in Apple Business o Apple School Manager. L'opzione è disponibile solo prima dell'approvazione.</li>
+<li><strong>Superare la revisione</strong>Le app personalizzate seguono le stesse linee guida di revisione dell'App Store.</li>
+<li><strong>Distribuire</strong>Dopo l'approvazione l'organizzazione trova l'app nella sezione Custom Apps e la distribuisce con il proprio MDM o con codici di riscatto.</li>
+</ol>
+<p>In alternativa un'app approvata può essere pubblicata sull'App Store come «unlisted»: non compare in categorie, ricerche o classifiche ed è raggiungibile solo con il link diretto, anche da Apple Business e Apple School Manager. Non sono ammesse app beta o in pre-release e chiunque abbia il link può scaricarla.</p>
+<p class="fonte">Fonte: Apple, «Add internal testers», <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «TestFlight overview», <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Invite external testers», <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «TestFlight», <span class="url">https://developer.apple.com/testflight/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Devices overview», <span class="url">https://developer.apple.com/help/account/devices/devices-overview</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Distributing apps to your development devices», <span class="url">https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Locating device identifiers», <span class="url">https://developer.apple.com/documentation/xcode/locating-device-identifiers</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Managing apps on devices», <span class="url">https://developer.apple.com/documentation/xcode/managing-apps-on-devices</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple Configurator User Guide for Mac – Add apps to a device», <span class="url">https://support.apple.com/guide/apple-configurator-mac/cad4cd08c03</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple Configurator User Guide for Mac – Requirements», <span class="url">https://support.apple.com/guide/apple-configurator-mac/cadbf9a73b</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Distribute proprietary in-house apps to Apple devices», <span class="url">https://support.apple.com/guide/deployment/depce7cefc4d/web</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «ManifestURL – Device Management», <span class="url">https://developer.apple.com/documentation/devicemanagement/manifesturl</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Distribution options – Xcode Help», <span class="url">https://help.apple.com/xcode/mac/current/en.lproj/devde46df08a.html</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Provisioning profile updates», <span class="url">https://developer.apple.com/help/account/manage-provisioning-profiles/provisioning-profile-updates/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «TN3125: Inside Code Signing: Provisioning Profiles», <span class="url">https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Choosing a Membership», <span class="url">https://developer.apple.com/support/compare-memberships/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Enabling Developer Mode on a device», <span class="url">https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Enrollment», <span class="url">https://developer.apple.com/programs/enroll/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple Developer Enterprise Program», <span class="url">https://developer.apple.com/programs/enterprise/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Certificates overview», <span class="url">https://developer.apple.com/help/account/certificates/certificates-overview</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Install custom enterprise apps on iOS, iPadOS, and visionOS», <span class="url">https://support.apple.com/118254</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Custom Apps», <span class="url">https://developer.apple.com/custom-apps/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Introducing Apple Business» (Apple Newsroom UK, 24/03/2026), <span class="url">https://www.apple.com/uk/newsroom/2026/03/introducing-apple-business/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Unlisted app distribution», <span class="url">https://developer.apple.com/support/unlisted-app-distribution/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Microsoft, «Publish a .NET MAUI iOS app using the command line», <span class="url">https://learn.microsoft.com/en-us/dotnet/maui/ios/deployment/publish-cli</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Microsoft, «Publish a .NET MAUI iOS app for ad-hoc distribution», <span class="url">https://learn.microsoft.com/en-us/dotnet/maui/ios/deployment/publish-ad-hoc</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Microsoft, «Add an iOS/iPadOS line-of-business app to Microsoft Intune», <span class="url">https://learn.microsoft.com/en-us/intune/app-management/deployment/add-lob-ios</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="ios-ue">
+<h2><span class="num">8</span>iOS nell'Unione europea e in Giappone</h2>
+<p class="introduzione">In applicazione del Digital Markets Act, nell'Unione europea un'app iOS può essere distribuita anche fuori dall'App Store: da un marketplace alternativo autorizzato da Apple oppure direttamente dal sito dello sviluppatore (Web Distribution). Entrambe le vie restano sotto il controllo di Apple, che autorizza gli sviluppatori, sottopone ogni app alla Notarization e applica una commissione sulle transazioni digitali. In Giappone e in Brasile sono ammessi i marketplace alternativi, non l'installazione dal web.</p>
+<div class="cifre">
+<div class="cifra"><span class="valore">5%</span><span class="etichetta">Core Technology Commission sulle transazioni digitali delle app distribuite fuori dall'App Store</span></div>
+<div class="cifra"><span class="valore">01/10/2026</span><span class="etichetta">Entrata in vigore delle condizioni unificate per l'UE</span></div>
+<div class="cifra"><span class="valore">iOS 17.5</span><span class="etichetta">Versione minima per la Web Distribution (iPadOS 18 per iPad)</span></div>
+<div class="cifra"><span class="valore">90 giorni</span><span class="etichetta">Periodo in cui si aggiorna e installa fuori dall'UE dopo l'uscita</span></div>
+<div class="cifra"><span class="valore">1.000.000 USD</span><span class="etichetta">Lettera di credito stand-by, uno dei criteri di ammissione</span></div>
+</div>
+
+<h3>Chi può installare</h3>
+<p>Solo gli utenti con l'Apple Account impostato su un paese dell'UE e fisicamente presenti nell'UE, su iPhone e iPad. I marketplace richiedono almeno iOS 17.4 o iPadOS 18; la Web Distribution almeno iOS 17.5 o iPadOS 18. Dopo l'uscita dall'UE l'utente può aggiornare e installare queste app per un massimo di 90 giorni. Alla prima installazione dal sito di uno sviluppatore l'utente approva lo sviluppatore: tocca Impostazioni › Continua, poi Consenti, infine «Installa app»; la gestione è in Impostazioni › App › Installazione app. Apple non fornisce assistenza su marketplace, app e pagamenti di terzi.</p>
+
+<h3>Web Distribution</h3>
+<p>L'Account Holder accetta l'ultima versione dell'Apple Developer Program License Agreement e presenta la richiesta di accesso. L'organizzazione deve offrire solo app del proprio account, rispondere alle comunicazioni di Apple, pubblicare politiche trasparenti sulla raccolta dei dati, rispettare le leggi applicabili (Digital Services Act, GDPR, tutela dei consumatori), gestire le richieste delle autorità, gli aggiornamenti, l'assistenza e i rimborsi, e soddisfare uno dei criteri di ammissione:</p>
+<ul>
+<li>esonero dalla quota dell'Apple Developer Program come ente non profit, istituto d'istruzione accreditato o ente pubblico;</li>
+<li>punteggio Global Business Ranking di Dun &amp; Bradstreet nelle categorie «Low Risk» o «Below Average Risk»;</li>
+<li>quotazione in borsa propria o del gruppo;</li>
+<li>finanziamento da un fondo di venture capital riconosciuto, senza importo minimo;</li>
+<li>lettera di credito stand-by di 1.000.000 USD da un istituto con rating almeno «BBB-», mantenuta per almeno 6 mesi dalla disponibilità dell'app;</li>
+<li>revisione contabile senza rilievi negli ultimi tre anni;</li>
+<li>almeno due anni continuativi di iscrizione in regola e un'app con più di un milione di prime installazioni annuali nel mondo nell'anno solare precedente.</li>
+</ul>
+<p>Con le condizioni pubblicate il 18/08/2026 non è più richiesto avere un'entità giuridica né una sede nell'UE. Le app devono superare la Notarization e si installano solo da un dominio registrato in App Store Connect, da cui lo sviluppatore scarica i binari firmati da pubblicare sul proprio sito. Lo sviluppatore dichiara ad Apple tutte le transazioni, anche quelle senza vendita, e versa le imposte dovute.</p>
+<p>La Notarization è una revisione di base valida per tutte le app iOS e iPadOS, qualunque sia il canale: controlli automatici e revisione umana su accuratezza, funzionalità, sicurezza fisica, sicurezza informatica e privacy. Il binario deve essere compatibile con la versione corrente di iOS o iPadOS e l'app non può scaricare codice eseguibile né leggere fuori dal proprio contenitore.</p>
+
+<h3>Marketplace alternativi</h3>
+<p>Gestire un marketplace richiede l'autorizzazione di Apple, l'iscrizione all'Apple Developer Program come organizzazione e uno dei criteri di ammissione (fra cui la lettera di credito di 1.000.000 USD). Il gestore è esonerato dalla Core Technology Commission se ha meno di 10 milioni di EUR di ricavi globali negli ultimi 12 mesi e meno di 1 milione di EUR di ricavi totali, dall'inizio dell'attività, da download o abbonamenti della propria app marketplace nell'UE. Per distribuire un'app su un marketplace esistente lo sviluppatore usa App Store Connect: registra il marketplace, inserisce il token fornito dal marketplace, sceglie le app idonee e notifica gli aggiornamenti; le app devono essere notarizzate e il marketplace le installa dai propri server. Apple non pubblica un elenco ufficiale dei marketplace autorizzati.</p>
+<div class="tabella"><table><thead><tr><th>Marketplace</th><th>Stato</th><th>Affidabilità della fonte</th></tr></thead><tbody>
+<tr><td>AltStore PAL</td><td>Disponibile solo nell'UE, in Giappone e in Brasile; gratuito per gli utenti UE dall'agosto 2024 grazie a una MegaGrant di Epic Games, che ha eliminato l'abbonamento annuale di 1,50 EUR; il sito attuale non indica prezzi</td><td>Produttore e stampa specializzata</td></tr>
+<tr><td>Epic Games Store</td><td>Su iPhone nell'UE dal 16/08/2024; in Giappone dalla fine di aprile 2026; la disponibilità in Brasile, prevista nel 2026, non è verificata</td><td>Stampa specializzata</td></tr>
+<tr><td>Setapp Mobile</td><td>Ha cessato l'attività il 16/02/2026</td><td>Stampa specializzata</td></tr>
+</tbody></table></div>
+
+<h3>Condizioni economiche dal 1° ottobre 2026</h3>
+<p>Con le condizioni pubblicate il 18/08/2026 la Core Technology Fee per installazione è sostituita dalla Core Technology Commission (CTC) del 5% sulle transazioni digitali delle app distribuite fuori dall'App Store; scompaiono la Initial Acquisition Fee e la Store Services Fee, e l'Alternative Terms Addendum è sostituito dall'Attachment 14 dell'Apple Developer Program License Agreement. Nel regime precedente la Core Technology Fee era di 0,50 EUR per ogni prima installazione annuale oltre il milione negli ultimi 12 mesi: non si applica più a chi accetta l'accordo aggiornato.</p>
+<div class="tabella"><table><thead><tr><th>Canale nell'UE</th><th class="num">Commissione</th><th class="num">Commissione ridotta</th></tr></thead><tbody>
+<tr><td>App Store con In-App Purchase</td><td class="num">26%</td><td class="num">15%</td></tr>
+<tr><td>Pagamento alternativo nell'app</td><td class="num">20%</td><td class="num">10%</td></tr>
+<tr><td>Collegamento esterno per l'acquisto, sulle vendite entro 7 giorni dal tocco</td><td class="num">15%</td><td class="num">10%</td></tr>
+<tr><td>App distribuite fuori dall'App Store (marketplace o web)</td><td class="num">5% (CTC)</td><td class="num">—</td></tr>
+</tbody></table></div>
+<p>La commissione ridotta vale per Small Business, Mini Apps, Video Partner Program e per gli abbonamenti dopo il primo anno. In-App Purchase e pagamenti alternativi possono convivere; la scelta va mantenuta per 12 mesi.</p>
+
+<h3>iOS e iPadOS 27.2</h3>
+<p>Apple annuncia per l'UE, con iOS e iPadOS 27.2, una nuova esperienza di installazione per marketplace e app distribuite dal sito dello sviluppatore, un'API che consente a un'app di avviare il download di altre app dello stesso sviluppatore distribuite via web e l'installazione per 90 giorni durante i viaggi fuori dall'UE. La pagina Apple usa ancora il futuro; la stampa colloca l'uscita di iOS 27.2 al 26/10/2026, ma la conferma ufficiale che le funzioni siano attive non è stata trovata.</p>
+
+<h3>Giappone e Brasile</h3>
+<p>In Giappone iOS 26.2, rilasciato il 17/12/2025, introduce le modifiche richieste dal Mobile Software Competition Act: marketplace alternativi autorizzati, Notarization, pagamenti alternativi e CTC del 5% sulle vendite digitali delle app distribuite fuori dall'App Store; entro il 17/03/2026 i membri dell'Apple Developer Program dovevano accettare l'accordo aggiornato. L'installazione diretta dal web non è prevista; l'utente deve avere l'Apple Account impostato sul Giappone ed essere nel paese. In Brasile Apple ha annunciato il 18/06/2026, in base all'accordo con l'autorità antitrust CADE, i marketplace alternativi con iOS 26.5, con autorizzazione, Notarization e CTC del 5%. In Giappone e Brasile marketplace e relative app si installano solo su iPhone. Per Elettrondata queste regole rilevano solo per clienti con dispositivi in quei paesi.</p>
+
+<h3>Che cosa comporta per un'app aziendale</h3>
+<ul>
+<li>Un'app senza vendite digitali, come Mobile Tools, non genera importi di CTC, ma restano gli obblighi di dichiarazione delle transazioni, la Notarization, gli obblighi legali e quelli di assistenza e rimborso.</li>
+<li>Per una società a responsabilità limitata i criteri di ammissione praticabili sono in genere il punteggio Dun &amp; Bradstreet, la revisione contabile senza rilievi o la lettera di credito di 1.000.000 USD.</li>
+<li>L'app resta installabile solo da utenti UE presenti nell'UE: un tecnico in trasferta extra UE oltre 90 giorni perde la possibilità di aggiornarla.</li>
+<li>La Notarization è comunque una revisione di Apple: la distribuzione web non elimina il controllo preventivo.</li>
+</ul>
+<div class="nota attenzione"><span class="nota-titolo">Valutazione</span><p>Per un'app destinata a tecnici e clienti aziendali le app personalizzate tramite Apple Business, TestFlight e Ad Hoc sono più semplici e valgono anche fuori dall'UE. La Web Distribution ha senso solo per una distribuzione pubblica nell'UE che non debba passare dall'App Store.</p></div>
+<p class="fonte">Fonte: Apple, «Changes for apps in the European Union», <span class="url">https://developer.apple.com/support/apps-in-the-eu/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Web Distribution in the EU», <span class="url">https://developer.apple.com/support/web-distribution-eu/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Getting started as an alternative app marketplace in the EU», <span class="url">https://developer.apple.com/support/alternative-app-marketplace-in-the-eu/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Changes for apps in the European Union» (Apple Developer News, 18/08/2026), <span class="url">https://developer.apple.com/news/?id=gmws0jgp</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple announces changes for apps in the European Union» (Apple Newsroom UK, 18/08/2026), <span class="url">https://www.apple.com/uk/newsroom/2026/08/apple-announces-changes-for-apps-in-the-european-union/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Core Technology Fee overview», <span class="url">https://developer.apple.com/help/app-store-connect/understanding-the-core-technology-fee/core-technology-fee-overview</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «About alternative app distribution», <span class="url">https://support.apple.com/en-us/118110</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Installing apps through alternative app distribution», <span class="url">https://support.apple.com/en-us/117767</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Changes to iOS in Japan», <span class="url">https://developer.apple.com/support/app-distribution-in-japan</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple announces changes to iOS in Brazil» (Apple Newsroom, 18/06/2026), <span class="url">https://www.apple.com/newsroom/2026/06/apple-announces-changes-to-ios-in-brazil/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: AltStore (produttore, fonte secondaria), «AltStore», <span class="url">https://altstore.io/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: MacRumors (stampa specializzata, fonte secondaria), «AltStore PAL now free thanks to Epic Games», <span class="url">https://www.macrumors.com/2024/08/15/altstore-pal-now-free-epic-games/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: MacRumors (stampa specializzata, fonte secondaria), «Epic Games Store launches on iOS in the EU», <span class="url">https://www.macrumors.com/2024/08/16/epic-games-store-launches-ios-eu/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: 9to5Mac (stampa specializzata, fonte secondaria), «Fortnite returns to iPhone in Japan with Epic Games Store launch», <span class="url">https://9to5mac.com/2026/05/01/fortnite-returns-to-iphone-in-japan-with-epic-games-store-launch-still-unavailable-on-mac/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: MacRumors (stampa specializzata, fonte secondaria), «Setapp Mobile EU App Store closing next month», <span class="url">https://www.macrumors.com/2026/01/15/setapp-mobile-eu-app-store-closing-next-month/</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="windows">
+<h2><span class="num">9</span>iOS da un PC Windows</h2>
+<p class="introduzione">Apple non fornisce alcuno strumento ufficiale per compilare, firmare o installare un'app iOS da Windows: Xcode, Apple Configurator e Device Hub funzionano solo su macOS. Da Windows si governa comunque l'intero processo, delegando compilazione e firma a un runner macOS e lasciando ai tester l'installazione da TestFlight o da una pagina web; ciò che gli strumenti Apple non consentono è l'installazione via cavo di un IPA, possibile soltanto con strumenti di terze parti e firma gratuita, secondo la procedura del <a href="#prova">capitolo 2</a>.</p>
+<div class="tabella"><table><thead><tr><th>Operazione</th><th>Da Windows</th><th>Come o perché</th></tr></thead><tbody>
+<tr><td>Compilare e firmare un IPA</td><td><span class="gettone rischio">No, in locale</span></td><td>Gli strumenti Apple funzionano solo su Mac: Xcode 27.x richiede macOS Tahoe 26.6 o successivo. Si usa il runner macOS di GitHub Actions, come nel workflow di Mobile Tools, oppure un Mac in rete con Pair to Mac di Visual Studio</td></tr>
+<tr><td>Creare la richiesta di certificato (CSR)</td><td><span class="gettone ok">Sì</span></td><td>Con <code>scripts\New-AppleSigningRequest.ps1</code>, che usa OpenSSL incluso in Git per Windows</td></tr>
+<tr><td>Gestire certificati, dispositivi, profili e TestFlight</td><td><span class="gettone ok">Sì</span></td><td>Portali web Certificates, Identifiers &amp; Profiles e App Store Connect, utilizzabili da qualsiasi browser</td></tr>
+<tr><td>Installare un IPA con il cavo</td><td><span class="gettone attenzione">Solo con strumenti di terze parti</span></td><td>Con Sideloadly o AltStore Classic e un Apple Account gratuito, per la sola prova personale (<a href="#prova">capitolo 2</a>). L'app «Dispositivi Apple» per Windows aggiorna, salva, ripristina, gestisce e sincronizza iPhone e iPad, ma la guida ufficiale non prevede l'installazione di app; iTunes ha rimosso la gestione delle app con la versione 12.7 (settembre 2017)</td></tr>
+<tr><td>Leggere l'UDID di un dispositivo</td><td><span class="gettone attenzione">Non documentato</span></td><td>Le procedure ufficiali usano Finder o Device Hub su Mac</td></tr>
+<tr><td>Eseguire la build per Simulatore</td><td><span class="gettone rischio">No</span></td><td>Il Simulatore funziona solo con Xcode su Mac; con Xcode 27 gira dentro Device Hub, che non accetta il trascinamento di un <code>.app</code>, e l'app si installa con <code>xcrun simctl install</code>. La firma «adhoc» di una build per Simulatore non ha nulla a che vedere con il profilo Ad Hoc</td></tr>
+<tr><td>Distribuire con TestFlight</td><td><span class="gettone ok">Sì, tramite il runner</span></td><td>Il runner carica la build su App Store Connect; i tester installano dall'app TestFlight senza alcun computer</td></tr>
+<tr><td>Ospitare la pagina di installazione Ad Hoc</td><td><span class="gettone ok">Sì</span></td><td>Il server HTTPS può essere Windows con IIS, per il quale Apple indica i tipi MIME da configurare</td></tr>
+<tr><td>Hot Restart di Visual Studio</td><td><span class="gettone attenzione">Solo Visual Studio 2022</span></td><td>Distribuisce su un iPhone collegato via USB senza Mac, ma solo in configurazione Debug, solo con Visual Studio 2022 17.14 (non è supportato in Visual Studio 2026) e con iTunes installato e Apple Developer Program a pagamento; Microsoft precisa che per firmare e distribuire in produzione serve comunque un Mac</td></tr>
+</tbody></table></div>
+
+<h3>Strumenti di terze parti: Sideloadly e AltStore Classic</h3>
+<div class="tabella"><table><thead><tr><th>Strumento</th><th>Requisiti dichiarati</th><th>Limiti dichiarati</th></tr></thead><tbody>
+<tr><td>Sideloadly 0.80.0</td><td>Windows 7 o successivo, macOS 10.12 o successivo; su Windows le versioni web di iTunes e iCloud (quelle del Microsoft Store vanno disinstallate)</td><td>Con Apple Account gratuito app valide 7 giorni, con rinnovo automatico; con account sviluppatore a pagamento 1 anno</td></tr>
+<tr><td>AltStore Classic (AltServer)</td><td>macOS 11 o successivo, Windows 10 o successivo; iTunes dal Microsoft Store, iCloud non più necessario; email e password dell'Apple Account inserite in AltServer; modalità sviluppatore da iOS 16</td><td>Al massimo 3 app installate così, che scadono dopo 7 giorni se non rinnovate con «Refresh»</td></tr>
+</tbody></table></div>
+<p>I due produttori indicano requisiti contrastanti per iTunes e iCloud su Windows. I limiti di 3 app e 7 giorni derivano dalle regole Apple del Personal Team.</p>
+<div class="nota rischio"><span class="nota-titolo">Perché non sono adatti alla distribuzione aziendale</span>
+<ul>
+<li>Restano accettabili per la prova personale sul proprio iPhone, con un Apple Account dedicato alle prove e secondo la procedura del <a href="#prova">capitolo 2</a>.</li>
+<li>Richiedono di inserire le credenziali dell'Apple Account in software di terzi che Apple non riconosce né supporta; con l'account aziendale dell'Apple Developer Program l'esposizione riguarda l'intero team.</li>
+<li>Con un Apple Account gratuito l'app smette di avviarsi dopo 7 giorni se non viene rinnovata, e sul dispositivo restano al massimo 3 app.</li>
+<li>Non offrono tracciabilità, gestione centralizzata delle versioni né assistenza del produttore della piattaforma, e il loro funzionamento dipende da meccanismi che Apple può modificare senza preavviso.</li>
+</ul></div>
+
+<h3>La strada per la distribuzione da Windows</h3>
+<p>Per la sola prova personale gratuita vale la procedura del <a href="#prova">capitolo 2</a>. Per la distribuzione a tester, tecnici e clienti la strada è la seguente.</p>
+<ol class="passi">
+<li><strong>Sviluppare su Windows</strong>Codice e interfaccia si verificano sulla postazione Windows, anche con la versione Windows di Mobile Tools e l'emulatore Android.</li>
+<li><strong>Preparare la firma da Windows</strong>CSR con <code>scripts\New-AppleSigningRequest.ps1</code>, certificato e profili dai portali web di Apple, conversione nel file <code>.p12</code> con <code>scripts\Convert-AppleCertificate.ps1</code>, valori custoditi come segreti cifrati di GitHub Actions e mai nei file del repository pubblico.</li>
+<li><strong>Compilare e firmare sul runner macOS</strong>Il job <code>ios-firmato</code> del workflow <code>release.yml</code> produce l'IPA firmato con il profilo App Store o Ad Hoc.</li>
+<li><strong>Distribuire</strong>Con il profilo App Store la build si carica su App Store Connect e diventa disponibile in TestFlight; con il profilo Ad Hoc l'IPA si pubblica sulla pagina HTTPS interna.</li>
+<li><strong>Installare</strong>Il tester installa da TestFlight o da Safari sul proprio iPhone, senza alcun computer.</li>
+</ol>
+<p class="fonte">Fonte: Apple, «Apple Devices User Guide for Windows», <span class="url">https://support.apple.com/guide/devices-windows/welcome/windows</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Download Apple Music, Apple TV, Apple Devices, and iTunes for Windows», <span class="url">https://support.apple.com/118290</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Xcode system requirements», <span class="url">https://developer.apple.com/xcode/system-requirements/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Xcode 27.1.0 Beta: Device Hub does not accept unsigned .app bundle drops» (Apple Developer Forums, risposta del Developer Technical Support), <span class="url">https://developer.apple.com/forums/thread/848739</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Locating device identifiers», <span class="url">https://developer.apple.com/documentation/xcode/locating-device-identifiers</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Distribute proprietary in-house apps to Apple devices», <span class="url">https://support.apple.com/guide/deployment/depce7cefc4d/web</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Choosing a Membership», <span class="url">https://developer.apple.com/support/compare-memberships/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Microsoft, «.NET MAUI hot restart for iOS device deployment», <span class="url">https://learn.microsoft.com/en-us/dotnet/maui/ios/hot-restart</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Microsoft, «Publish a .NET MAUI iOS app using the command line», <span class="url">https://learn.microsoft.com/en-us/dotnet/maui/ios/deployment/publish-cli</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: MacRumors (stampa specializzata, fonte secondaria), «Apple Releases iTunes 12.7 With Major Changes, Including No Built-In App Store», <span class="url">https://www.macrumors.com/2017/09/12/apple-itunes-12-7-no-app-store/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Sideloadly (produttore, fonte secondaria), «Sideloadly», <span class="url">https://sideloadly.io/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: AltStore (produttore, fonte secondaria), «Your AltStore – AltStore Classic», <span class="url">https://faq.altstore.io/altstore-classic/your-altstore</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: AltStore (produttore, fonte secondaria), «How to install AltStore (Windows)», <span class="url">https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="consigli">
+<h2><span class="num">10</span>Le strade consigliate</h2>
+<p class="introduzione">Le scelte che seguono derivano dai capitoli precedenti e tengono conto di tre aspetti: chi installa, chi possiede il dispositivo e per quanto tempo l'installazione deve restare valida. Android e iOS sono trattati separatamente perché i vincoli sono diversi.</p>
+<div class="tabella"><table><thead><tr><th>Destinatari</th><th>Android</th><th>iOS</th></tr></thead><tbody>
+<tr><td><strong>Collaudo interno di Mobile Tools</strong></td><td>APK dell'artefatto <code>MobileTools-Android-APK</code> (procedura gratuita nel <a href="#prova">capitolo 2</a>), installato con <code>scripts\Install-AndroidApk.ps1</code> o con <code>adb install -r</code>; per gruppi di tester più ampi, Firebase App Distribution con l'APK firmato con la chiave aziendale</td><td>Prova personale gratuita: firma con un Apple Account dedicato tramite Sideloadly (<a href="#prova">capitolo 2</a>). TestFlight con tester interni (fino a 100 utenti di App Store Connect, nessuna revisione); la build per il Simulatore solo per chi dispone di un Mac</td></tr>
+<tr><td><strong>Tecnici dell'assistenza</strong></td><td>Dispositivi aziendali gestiti: app privata in Managed Google Play tramite l'EMM. Dispositivi non gestiti: APK firmato con la chiave aziendale e registrato nella Android Developer Console, scaricato da una pagina HTTPS interna con impronta SHA-256. Al banco di laboratorio: ADB</td><td>Dispositivi gestiti: app personalizzata tramite Apple Business e MDM. Parco ridotto: Ad Hoc con pagina HTTPS interna, nei limiti di 100 dispositivi per famiglia all'anno. Prove delle nuove versioni: TestFlight. Enterprise Program solo se l'azienda è ammessa e solo per i dipendenti</td></tr>
+<tr><td><strong>Clienti finali</strong></td><td>Google Play, pubblico o tramite il Managed Google Play del cliente; APK diretto solo se registrato da sviluppatore verificato, firmato con la stessa chiave della versione su Google Play («Signed, universal APK») e distribuito via HTTPS con impronta SHA-256</td><td>App Store, anche non in elenco, oppure app personalizzata nell'Apple Business del cliente; TestFlight con tester esterni solo per progetti pilota, perché ogni build scade dopo 90 giorni; Web Distribution nell'UE solo in casi particolari</td></tr>
+</tbody></table></div>
+<div class="griglia2">
+<div class="riquadro"><h4>Da non usare con i clienti: Android</h4>
+<ul>
+<li>APK firmati con la chiave di debug dell'artefatto di prova.</li>
+<li>Richiesta di attivare l'advanced flow o di disattivare Play Protect.</li>
+<li>Invio di APK tramite app di messaggistica o posta elettronica.</li>
+<li>Account a distribuzione limitata, pensati per studenti e hobbisti.</li>
+</ul></div>
+<div class="riquadro"><h4>Da non usare con i clienti: iOS</h4>
+<ul>
+<li>Apple Developer Enterprise Program, riservato ai dipendenti.</li>
+<li>Sideloadly, AltStore Classic e strumenti analoghi.</li>
+<li>Provisioning gratuito e profili di sviluppo.</li>
+<li>Ad Hoc come canale stabile di produzione, per i limiti sui dispositivi e la scadenza dei profili.</li>
+</ul></div>
+</div>
+
+<h3>Azioni preliminari per Elettrondata</h3>
+<ol class="passi">
+<li><strong>Chiave Android stabile</strong>Creazione del keystore con <code>scripts\New-AndroidKeystore.ps1</code>, copia di sicurezza in un archivio protetto e configurazione dei segreti <code>ANDROID_*</code> di GitHub Actions, così che tecnici e clienti ricevano solo APK firmati con la chiave aziendale.</li>
+<li><strong>Verifica degli sviluppatori Android</strong>Numero D-U-N-S, verifica dell'organizzazione e registrazione di <code>it.elettrondata.mobiletools</code> e di ogni altra app distribuita come APK, con tutte le chiavi in uso, entro il 01/03/2027 (<a href="#verifica">capitolo 5</a>).</li>
+<li><strong>Apple Developer Program</strong>Iscrizione come organizzazione (99 USD per anno di iscrizione), prerequisito di TestFlight, Ad Hoc e app personalizzate.</li>
+<li><strong>Firma iOS automatica</strong>Configurazione dei segreti <code>IOS_*</code> e <code>APPSTORE_*</code> per il job <code>ios-firmato</code>, che produce l'IPA e lo carica in TestFlight dal runner macOS.</li>
+<li><strong>Gestione dei dispositivi aziendali</strong>Valutazione di un EMM con Android Enterprise e Apple Business per i dispositivi dei tecnici: rende gli aggiornamenti remoti e, su Android, esenta dalla verifica degli sviluppatori.</li>
+<li><strong>Pagina interna di download</strong>Un sito HTTPS con certificato attendibile, impronte SHA-256 degli APK e collegamenti itms-services per gli IPA Ad Hoc.</li>
+</ol>
+<div class="nota"><span class="nota-titolo">Costi ricorrenti indicati dalle fonti</span><p>Apple Developer Program 99 USD per anno di iscrizione; Apple Developer Enterprise Program 299 USD per anno di iscrizione, solo se l'azienda è ammessa; account a distribuzione completa della Android Developer Console 25 USD; Firebase App Distribution senza costi. Le licenze EMM non sono oggetto di questo documento.</p></div>
+<p class="fonte">Fonte: Apple, «Enrollment», <span class="url">https://developer.apple.com/programs/enroll/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Apple Developer Enterprise Program», <span class="url">https://developer.apple.com/programs/enterprise/</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «TestFlight overview», <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Apple, «Devices overview», <span class="url">https://developer.apple.com/help/account/devices/devices-overview</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Frequently asked questions – Android developer verification», <span class="url">https://developer.android.com/developer-verification/guides/faq</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Resources for app distributors – Android developer verification», <span class="url">https://developer.android.com/developer-verification/guides/distributor-resources</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Inspect app versions on the Latest releases and bundles page», <span class="url">https://support.google.com/googleplay/android-developer/answer/9844279</span>, consultata il 10/12/2026.</p>
+<p class="fonte">Fonte: Google, «Firebase Pricing», <span class="url">https://firebase.google.com/pricing</span>, consultata il 10/12/2026.</p>
+</section>
+
+<section class="capitolo" id="riferimenti">
+<h2><span class="num">11</span>Riferimenti</h2>
+<p class="introduzione">Indirizzi delle fonti citate nel documento, raggruppati per ente e consultati il 10/12/2026. Le fonti secondarie sono indicate come tali.</p>
+<h3>Prova gratuita sul proprio telefono</h3>
+<ul class="fonti">
+<li>Apple, Choosing a Membership — <span class="url">https://developer.apple.com/support/compare-memberships/</span></li>
+<li>Apple, Enabling Developer Mode on a device — <span class="url">https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device</span></li>
+<li>Apple, Install custom enterprise apps on iOS, iPadOS, and visionOS — <span class="url">https://support.apple.com/118254</span></li>
+<li>Apple Developer Forums, App ID di un Personal Team e registrazione nel team aziendale — <span class="url">https://developer.apple.com/forums/thread/843925</span></li>
+<li>Apple, iTunes per Windows — <span class="url">https://support.apple.com/118290</span></li>
+<li>Apple, gestione dell'Apple Account — <span class="url">https://account.apple.com/</span></li>
+<li>GitHub, Downloading workflow artifacts — <span class="url">https://docs.github.com/en/actions/how-tos/manage-workflow-runs/download-workflow-artifacts</span></li>
+<li>Google, Configure on-device developer options — <span class="url">https://developer.android.com/studio/debug/dev-options</span></li>
+<li>Google, Alternative distribution options — <span class="url">https://developer.android.com/distribute/marketing-tools/alternative-distribution</span></li>
+<li>Sideloadly (produttore, fonte secondaria) — <span class="url">https://sideloadly.io/</span> e <span class="url">https://sideloadly.io/faq</span></li>
+</ul>
+<h3>Google: Android Developers e Android Open Source Project</h3>
+<ul class="fonti">
+<li>Alternative distribution options — <span class="url">https://developer.android.com/distribute/marketing-tools/alternative-distribution</span></li>
+<li>Android 8.0 Behavior Changes — <span class="url">https://developer.android.com/about/versions/oreo/android-8.0-changes</span></li>
+<li>Behavior changes: Apps targeting Android 11 — <span class="url">https://developer.android.com/about/versions/11/behavior-changes-11</span></li>
+<li>Behavior changes: all apps – Android 14 — <span class="url">https://developer.android.com/about/versions/14/behavior-changes-all</span></li>
+<li>Behavior changes: all apps – Android 15 — <span class="url">https://developer.android.com/about/versions/15/behavior-changes-all</span></li>
+<li>Configure on-device developer options — <span class="url">https://developer.android.com/studio/debug/dev-options</span></li>
+<li>Android Debug Bridge (adb) — <span class="url">https://developer.android.com/tools/adb</span></li>
+<li>SDK Platform Tools release notes — <span class="url">https://developer.android.com/tools/releases/platform-tools</span></li>
+<li>Get the Google USB Driver — <span class="url">https://developer.android.com/studio/run/win-usb</span></li>
+<li>Install OEM USB drivers — <span class="url">https://developer.android.com/studio/run/oem-usb</span></li>
+<li>About Android App Bundles — <span class="url">https://developer.android.com/guide/app-bundle</span></li>
+<li>bundletool — <span class="url">https://developer.android.com/tools/bundletool</span></li>
+<li>google/bundletool – Releases — <span class="url">https://github.com/google/bundletool/releases</span></li>
+<li>apksigner — <span class="url">https://developer.android.com/tools/apksigner</span></li>
+<li>Sign your app — <span class="url">https://developer.android.com/studio/publish/app-signing</span></li>
+<li>Version your app — <span class="url">https://developer.android.com/studio/publish/versioning</span></li>
+<li>APK signing — <span class="url">https://source.android.com/docs/security/features/apksigning</span></li>
+<li>Android 15 Compatibility Definition — <span class="url">https://source.android.com/docs/compatibility/15/android-15-cdd</span></li>
+<li>PackageManagerServiceUtils.java — <span class="url">https://android.googlesource.com/platform/frameworks/base/+/refs/heads/main/services/core/java/com/android/server/pm/PackageManagerServiceUtils.java</span></li>
+<li>Making it safer to get apps on Android O — <span class="url">https://android-developers.googleblog.com/2017/08/making-it-safer-to-get-apps-on-android-o.html</span></li>
+</ul>
+<h3>Google: verifica degli sviluppatori Android</h3>
+<ul class="fonti">
+<li>Android developer verification — <span class="url">https://developer.android.com/developer-verification</span></li>
+<li>Guides — <span class="url">https://developer.android.com/developer-verification/guides</span></li>
+<li>Frequently asked questions — <span class="url">https://developer.android.com/developer-verification/guides/faq</span></li>
+<li>Android Developer Console guide — <span class="url">https://developer.android.com/developer-verification/guides/android-developer-console</span></li>
+<li>Full distribution account — <span class="url">https://developer.android.com/developer-verification/guides/full-distribution</span></li>
+<li>Limited distribution accounts — <span class="url">https://developer.android.com/developer-verification/guides/limited-distribution</span></li>
+<li>Resources for app distributors — <span class="url">https://developer.android.com/developer-verification/guides/distributor-resources</span></li>
+<li>Android Developer Console — <span class="url">https://android.google.com/developerconsole</span></li>
+<li>A new layer of security for certified Android devices (25/08/2025) — <span class="url">https://android-developers.googleblog.com/2025/08/elevating-android-security.html</span></li>
+<li>Android developer verification rolling out to all developers (30/03/2026) — <span class="url">https://developer.android.com/blog/posts/android-developer-verification-rolling-out-to-all-developers-on-play-console-and-android-developer-console</span></li>
+<li>Android developer verification: Building a safer ecosystem together (18/06/2026) — <span class="url">https://android-developers.googleblog.com/2026/06/android-developer-verification.html</span></li>
+<li>Expanding Android developer verification in 2027 (19/11/2026) — <span class="url">https://developer.android.com/blog/posts/android-developer-verification-2027</span></li>
+<li>Allow app installs from unverified developers — <span class="url">https://support.google.com/android/answer/17588095</span></li>
+</ul>
+<h3>Google: guide di Android, Google Play, Play Protect, Firebase e Android Enterprise</h3>
+<ul class="fonti">
+<li>Transfer files between your computer &amp; Android device — <span class="url">https://support.google.com/android/answer/9064445</span></li>
+<li>Learn about restricted settings — <span class="url">https://support.google.com/android/answer/12623953</span></li>
+<li>Improve device security with Advanced Protection for Android — <span class="url">https://support.google.com/android/answer/16339980</span></li>
+<li>Download apps to your Android device — <span class="url">https://support.google.com/android/answer/7391672</span></li>
+<li>Use Google Play Protect to help keep your apps safe — <span class="url">https://support.google.com/googleplay/answer/2812853</span></li>
+<li>Play Protect warning guidance for developers — <span class="url">https://developers.google.com/android/play-protect/warning-dev-guidance</span></li>
+<li>Keeping Google Play &amp; Android app ecosystems safe in 2025 — <span class="url">https://blog.google/security/keeping-google-play-android-app-ecosystem-safe-2025/</span></li>
+<li>What's new in Android security and privacy in 2025 — <span class="url">https://blog.google/security/whats-new-in-android-security-privacy-2025/</span></li>
+<li>Set up an open, closed, or internal test — <span class="url">https://support.google.com/googleplay/android-developer/answer/9845334</span></li>
+<li>Inspect app versions on the Latest releases and bundles page — <span class="url">https://support.google.com/googleplay/android-developer/answer/9844279</span></li>
+<li>Publish private apps – Managed Google Play Help — <span class="url">https://support.google.com/googleplay/work/answer/9146439</span></li>
+<li>Manage custom apps with AMAPI — <span class="url">https://developers.google.com/android/management/manage-custom-apps</span></li>
+<li>App Distribution troubleshooting &amp; FAQ — <span class="url">https://firebase.google.com/docs/app-distribution/troubleshooting</span></li>
+<li>Get set up as a tester with App Distribution — <span class="url">https://firebase.google.com/docs/app-distribution/get-set-up-as-a-tester?platform=android</span></li>
+<li>Distribute Android apps to testers using the Firebase console — <span class="url">https://firebase.google.com/docs/app-distribution/android/distribute-console</span></li>
+<li>Firebase Pricing — <span class="url">https://firebase.google.com/pricing</span></li>
+</ul>
+<h3>Apple</h3>
+<ul class="fonti">
+<li>TestFlight — <span class="url">https://developer.apple.com/testflight/</span></li>
+<li>TestFlight overview — <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview</span></li>
+<li>Add internal testers — <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers</span></li>
+<li>Invite external testers — <span class="url">https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers</span></li>
+<li>Devices overview — <span class="url">https://developer.apple.com/help/account/devices/devices-overview</span></li>
+<li>Provisioning profile updates — <span class="url">https://developer.apple.com/help/account/manage-provisioning-profiles/provisioning-profile-updates/</span></li>
+<li>Certificates overview — <span class="url">https://developer.apple.com/help/account/certificates/certificates-overview</span></li>
+<li>Distributing apps to your development devices — <span class="url">https://developer.apple.com/documentation/xcode/distributing-apps-to-your-development-devices</span></li>
+<li>Locating device identifiers — <span class="url">https://developer.apple.com/documentation/xcode/locating-device-identifiers</span></li>
+<li>Managing apps on devices — <span class="url">https://developer.apple.com/documentation/xcode/managing-apps-on-devices</span></li>
+<li>Enabling Developer Mode on a device — <span class="url">https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device</span></li>
+<li>TN3125: Inside Code Signing: Provisioning Profiles — <span class="url">https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles</span></li>
+<li>ManifestURL – Device Management — <span class="url">https://developer.apple.com/documentation/devicemanagement/manifesturl</span></li>
+<li>Distribution options – Xcode Help — <span class="url">https://help.apple.com/xcode/mac/current/en.lproj/devde46df08a.html</span></li>
+<li>Choosing a Membership — <span class="url">https://developer.apple.com/support/compare-memberships/</span></li>
+<li>Enrollment — <span class="url">https://developer.apple.com/programs/enroll/</span></li>
+<li>Apple Developer Enterprise Program — <span class="url">https://developer.apple.com/programs/enterprise/</span></li>
+<li>Custom Apps — <span class="url">https://developer.apple.com/custom-apps/</span></li>
+<li>Unlisted app distribution — <span class="url">https://developer.apple.com/support/unlisted-app-distribution/</span></li>
+<li>Xcode system requirements — <span class="url">https://developer.apple.com/xcode/system-requirements/</span></li>
+<li>Apple Developer Forums, thread 848739 — <span class="url">https://developer.apple.com/forums/thread/848739</span></li>
+<li>Changes for apps in the European Union — <span class="url">https://developer.apple.com/support/apps-in-the-eu/</span></li>
+<li>Web Distribution in the EU — <span class="url">https://developer.apple.com/support/web-distribution-eu/</span></li>
+<li>Getting started as an alternative app marketplace in the EU — <span class="url">https://developer.apple.com/support/alternative-app-marketplace-in-the-eu/</span></li>
+<li>Apple Developer News, 18/08/2026 — <span class="url">https://developer.apple.com/news/?id=gmws0jgp</span></li>
+<li>Core Technology Fee overview — <span class="url">https://developer.apple.com/help/app-store-connect/understanding-the-core-technology-fee/core-technology-fee-overview</span></li>
+<li>Changes to iOS in Japan — <span class="url">https://developer.apple.com/support/app-distribution-in-japan</span></li>
+<li>Distribute proprietary in-house apps to Apple devices — <span class="url">https://support.apple.com/guide/deployment/depce7cefc4d/web</span></li>
+<li>Install custom enterprise apps on iOS, iPadOS, and visionOS — <span class="url">https://support.apple.com/118254</span></li>
+<li>Apple Configurator User Guide for Mac – Add apps to a device — <span class="url">https://support.apple.com/guide/apple-configurator-mac/cad4cd08c03</span></li>
+<li>Apple Configurator User Guide for Mac – Requirements — <span class="url">https://support.apple.com/guide/apple-configurator-mac/cadbf9a73b</span></li>
+<li>About alternative app distribution — <span class="url">https://support.apple.com/en-us/118110</span></li>
+<li>Installing apps through alternative app distribution — <span class="url">https://support.apple.com/en-us/117767</span></li>
+<li>Apple Devices User Guide for Windows — <span class="url">https://support.apple.com/guide/devices-windows/welcome/windows</span></li>
+<li>Download Apple Music, Apple TV, Apple Devices, and iTunes for Windows — <span class="url">https://support.apple.com/118290</span></li>
+<li>Introducing Apple Business (Apple Newsroom UK) — <span class="url">https://www.apple.com/uk/newsroom/2026/03/introducing-apple-business/</span></li>
+<li>Apple announces changes for apps in the European Union (Apple Newsroom UK) — <span class="url">https://www.apple.com/uk/newsroom/2026/08/apple-announces-changes-for-apps-in-the-european-union/</span></li>
+<li>Apple announces changes to iOS in Brazil (Apple Newsroom) — <span class="url">https://www.apple.com/newsroom/2026/06/apple-announces-changes-to-ios-in-brazil/</span></li>
+</ul>
+<h3>Microsoft</h3>
+<ul class="fonti">
+<li>Add an Android line-of-business app to Microsoft Intune — <span class="url">https://learn.microsoft.com/en-us/intune/app-management/deployment/add-lob-android</span></li>
+<li>Add and assign Managed Google Play apps to Android Enterprise devices — <span class="url">https://learn.microsoft.com/en-us/intune/app-management/deployment/add-managed-google-play</span></li>
+<li>Add an iOS/iPadOS line-of-business app to Microsoft Intune — <span class="url">https://learn.microsoft.com/en-us/intune/app-management/deployment/add-lob-ios</span></li>
+<li>Publish a .NET MAUI iOS app using the command line — <span class="url">https://learn.microsoft.com/en-us/dotnet/maui/ios/deployment/publish-cli</span></li>
+<li>Publish a .NET MAUI iOS app for ad-hoc distribution — <span class="url">https://learn.microsoft.com/en-us/dotnet/maui/ios/deployment/publish-ad-hoc</span></li>
+<li>.NET MAUI hot restart for iOS device deployment — <span class="url">https://learn.microsoft.com/en-us/dotnet/maui/ios/hot-restart</span></li>
+</ul>
+<h3>Samsung</h3>
+<ul class="fonti">
+<li>Samsung Auto Blocker – Samsung Knox documentation — <span class="url">https://docs.samsungknox.com/admin/fundamentals/whitepaper/samsung-knox-mobile-security/system-security/samsung-auto-blocker/</span></li>
+<li>Android USB Driver for Windows — <span class="url">https://developer.samsung.com/galaxy/others/android-usb-driver-for-windows</span></li>
+</ul>
+<h3>Fonti secondarie (produttori di strumenti di terze parti e stampa specializzata)</h3>
+<ul class="fonti">
+<li>Sideloadly — <span class="url">https://sideloadly.io/</span></li>
+<li>AltStore — <span class="url">https://altstore.io/</span></li>
+<li>AltStore FAQ, Your AltStore — <span class="url">https://faq.altstore.io/altstore-classic/your-altstore</span></li>
+<li>AltStore FAQ, How to install AltStore (Windows) — <span class="url">https://faq.altstore.io/altstore-classic/how-to-install-altstore-windows</span></li>
+<li>MacRumors, iTunes 12.7 (12/09/2017) — <span class="url">https://www.macrumors.com/2017/09/12/apple-itunes-12-7-no-app-store/</span></li>
+<li>MacRumors, AltStore PAL gratuito (15/08/2024) — <span class="url">https://www.macrumors.com/2024/08/15/altstore-pal-now-free-epic-games/</span></li>
+<li>MacRumors, Epic Games Store nell'UE (16/08/2024) — <span class="url">https://www.macrumors.com/2024/08/16/epic-games-store-launches-ios-eu/</span></li>
+<li>MacRumors, chiusura di Setapp Mobile (15/01/2026) — <span class="url">https://www.macrumors.com/2026/01/15/setapp-mobile-eu-app-store-closing-next-month/</span></li>
+<li>9to5Mac, Epic Games Store in Giappone (01/05/2026) — <span class="url">https://9to5mac.com/2026/05/01/fortnite-returns-to-iphone-in-japan-with-epic-games-store-launch-still-unavailable-on-mac/</span></li>
+</ul>
+</section>
+
+<footer class="piede">
+<p>Documento redatto per Elettrondata S.r.l. Le informazioni su prezzi, condizioni e requisiti degli store provengono dalle fonti ufficiali indicate in ciascun capitolo, consultate il 10/12/2026, e possono cambiare: prima di ogni decisione economica occorre verificarle alla fonte.</p>
+</footer>
+</main>
+</div>
+<script>
+(function(){
+document.querySelectorAll('.blocco-codice').forEach(function(blocco){
+var pre=blocco.querySelector('pre');if(!pre)return;
+var b=document.createElement('button');b.type='button';b.className='copia';b.textContent='Copia';
+b.addEventListener('click',function(){var t=pre.innerText;var fatto=function(){b.textContent='Copiato';setTimeout(function(){b.textContent='Copia';},1600);};
+if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(fatto,function(){});}else{var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');fatto();}catch(e){}document.body.removeChild(a);}});
+blocco.appendChild(b);});
+document.querySelectorAll('input[data-filtra]').forEach(function(campo){
+var tabella=document.getElementById(campo.getAttribute('data-filtra'));if(!tabella)return;
+campo.addEventListener('input',function(){var q=campo.value.trim().toLowerCase();tabella.querySelectorAll('tbody tr').forEach(function(r){r.hidden=q!==''&&r.innerText.toLowerCase().indexOf(q)<0;});});});
+var voci=Array.prototype.slice.call(document.querySelectorAll('nav.indice a[href^="#"]'));
+if('IntersectionObserver' in window&&voci.length){var mappa={};voci.forEach(function(a){mappa[a.getAttribute('href').slice(1)]=a;});
+var oss=new IntersectionObserver(function(ee){ee.forEach(function(e){if(e.isIntersecting){voci.forEach(function(a){a.classList.remove('attiva');});var a=mappa[e.target.id];if(a)a.classList.add('attiva');}});},{rootMargin:'-20% 0px -70% 0px'});
+document.querySelectorAll('section.capitolo[id]').forEach(function(s){oss.observe(s);});}
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MobileTools.App/MobileTools.App.csproj">
+      <Deploy />
+    </Project>
+    <Project Path="src/MobileTools.Core/MobileTools.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MobileTools.Core.Tests/MobileTools.Core.Tests.csproj" />
+  </Folder>
+</Solution>

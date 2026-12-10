@@ -1,0 +1,541 @@
+name: Rilascio firmato
+
+on:
+  workflow_dispatch:
+    inputs:
+      versione:
+        description: 'Versione visualizzata dell''app (ApplicationDisplayVersion), per esempio 1.2.0'
+        type: string
+        required: true
+        default: '1.0.0'
+      pubblica:
+        description: 'Caricare i pacchetti firmati su Google Play (canale di test interno) e su TestFlight, se i relativi segreti sono configurati'
+        type: boolean
+        required: false
+        default: false
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  JAVA_VERSION: '21'
+  XCODE_VERSION: '27.2'
+  APP_ID: it.elettrondata.mobiletools
+  APP_PROJECT: src/MobileTools.App/MobileTools.App.csproj
+  APP_DIRECTORY: src/MobileTools.App
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+  DOTNET_SKIP_FIRST_TIME_EXPERIENCE: 'true'
+  NUGET_XMLDOC_MODE: skip
+
+jobs:
+  android-firmato:
+    name: Android firmato (AAB e APK)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PLAY_DISPONIBILE: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
+    steps:
+      - name: Verifica dei segreti obbligatori
+        env:
+          PRESENTE_ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+          PRESENTE_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD != '' }}
+          PRESENTE_ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS != '' }}
+          PRESENTE_ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD != '' }}
+        run: |
+          mancanti=()
+          [ "$PRESENTE_ANDROID_KEYSTORE_BASE64" = "true" ] || mancanti+=("ANDROID_KEYSTORE_BASE64")
+          [ "$PRESENTE_ANDROID_KEYSTORE_PASSWORD" = "true" ] || mancanti+=("ANDROID_KEYSTORE_PASSWORD")
+          [ "$PRESENTE_ANDROID_KEY_ALIAS" = "true" ] || mancanti+=("ANDROID_KEY_ALIAS")
+          [ "$PRESENTE_ANDROID_KEY_PASSWORD" = "true" ] || mancanti+=("ANDROID_KEY_PASSWORD")
+          if [ "${#mancanti[@]}" -gt 0 ]; then
+            elenco="$(IFS=','; echo "${mancanti[*]}" | sed 's/,/, /g')"
+            echo "::error title=Segreti mancanti::Il rilascio firmato Android non può essere eseguito. Segreti del repository non configurati: ${elenco}. Configurarli in Settings > Secrets and variables > Actions e avviare nuovamente il workflow."
+            {
+              echo "### Rilascio firmato Android non eseguito"
+              echo ""
+              echo "Segreti del repository non configurati:"
+              echo ""
+              for segreto in "${mancanti[@]}"; do
+                echo "- \`$segreto\`"
+              done
+              echo ""
+              echo "Configurare i segreti in **Settings > Secrets and variables > Actions** e avviare nuovamente il workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "Tutti i segreti obbligatori per la firma Android sono configurati."
+
+      - name: Scaricamento del codice sorgente
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Installazione di Microsoft OpenJDK ${{ env.JAVA_VERSION }}
+        uses: actions/setup-java@v6
+        with:
+          distribution: microsoft
+          java-version: ${{ env.JAVA_VERSION }}
+
+      - name: Installazione di .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Ripristino della cache dei pacchetti NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', 'global.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ github.job }}-
+
+      - name: Installazione del workload maui-android
+        run: |
+          dotnet workload install maui-android
+          dotnet workload list
+
+      - name: Determinazione della versione dell'app
+        env:
+          VERSIONE_RICHIESTA: ${{ inputs.versione }}
+        run: |
+          versione="${VERSIONE_RICHIESTA:-}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [[ "$GITHUB_REF_NAME" == v* ]]; then
+            versione="${GITHUB_REF_NAME#v}"
+          fi
+          if [ -z "$versione" ]; then
+            versione="1.0.0"
+          fi
+          if ! [[ "$versione" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error title=Versione non valida::La versione indicata o ricavata dal tag non è valida. Sono ammessi da uno a tre numeri interi separati da punti, per esempio 1.2.0, eventualmente preceduti da «v» nel nome del tag."
+            exit 1
+          fi
+          {
+            echo "APP_DISPLAY_VERSION=$versione"
+            echo "APP_BUILD_NUMBER=$GITHUB_RUN_NUMBER"
+          } >> "$GITHUB_ENV"
+          echo "Versione visualizzata: $versione"
+          echo "Numero di build (versionCode): $GITHUB_RUN_NUMBER"
+
+      - name: Installazione dei componenti dell'Android SDK richiesti dal progetto
+        run: |
+          dotnet build "$APP_PROJECT" \
+            -t:InstallAndroidDependencies \
+            -f net10.0-android \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:AcceptAndroidSDKLicenses=True
+
+      - name: Preparazione della chiave di caricamento
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          cartella="$RUNNER_TEMP/mobiletools-firma"
+          mkdir -p "$cartella"
+          keystore="$cartella/caricamento.keystore"
+          password_keystore="$cartella/keystore.password"
+          password_chiave="$cartella/chiave.password"
+          if ! printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n\t ' | base64 --decode > "$keystore" 2>/dev/null; then
+            echo "::error title=Keystore non valido::Il contenuto del segreto ANDROID_KEYSTORE_BASE64 non è una codifica Base64 valida."
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_PASSWORD" > "$password_keystore"
+          printf '%s' "$ANDROID_KEY_PASSWORD" > "$password_chiave"
+          if ! keytool -list -keystore "$keystore" -storepass:file "$password_keystore" -alias "$ANDROID_KEY_ALIAS" > /dev/null 2>&1; then
+            echo "::error title=Chiave di caricamento non accessibile::Il keystore non può essere aperto oppure non contiene l'alias indicato. Verificare i segreti ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD e ANDROID_KEY_ALIAS."
+            exit 1
+          fi
+          {
+            echo "ANDROID_FIRMA_KEYSTORE=$keystore"
+            echo "ANDROID_FIRMA_PASSWORD_KEYSTORE=$password_keystore"
+            echo "ANDROID_FIRMA_PASSWORD_CHIAVE=$password_chiave"
+          } >> "$GITHUB_ENV"
+          echo "Chiave di caricamento verificata."
+
+      - name: Compilazione e firma dei pacchetti AAB e APK
+        env:
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          dotnet publish "$APP_PROJECT" \
+            -f net10.0-android \
+            -c Release \
+            -p:AndroidPackageFormat=aab \
+            -p:AndroidKeyStore=true \
+            -p:AndroidSigningKeyStore="$ANDROID_FIRMA_KEYSTORE" \
+            -p:AndroidSigningKeyAlias="$ANDROID_KEY_ALIAS" \
+            -p:AndroidSigningStorePass="file:$ANDROID_FIRMA_PASSWORD_KEYSTORE" \
+            -p:AndroidSigningKeyPass="file:$ANDROID_FIRMA_PASSWORD_CHIAVE" \
+            -p:AndroidSdkDirectory="$ANDROID_HOME" \
+            -p:JavaSdkDirectory="$JAVA_HOME" \
+            -p:ApplicationVersion="$APP_BUILD_NUMBER" \
+            -p:ApplicationDisplayVersion="$APP_DISPLAY_VERSION" \
+            -p:SourceRevisionId=${{ github.sha }}
+
+      - name: Preparazione degli artefatti Android firmati
+        run: |
+          cartella_pubblicazione="$APP_DIRECTORY/bin/Release/net10.0-android/publish"
+          aab="$(find "$cartella_pubblicazione" -maxdepth 1 -type f -name '*-Signed.aab' -print | sort | head -n 1)"
+          apk="$(find "$cartella_pubblicazione" -maxdepth 1 -type f -name '*-Signed.apk' -print | sort | head -n 1)"
+          if [ -z "$aab" ] || [ -z "$apk" ]; then
+            echo "::error title=Pacchetti firmati non trovati::Nella cartella $cartella_pubblicazione devono essere presenti sia il file AAB sia il file APK firmati."
+            exit 1
+          fi
+          destinazione="$RUNNER_TEMP/artefatti-android-firmati"
+          mkdir -p "$destinazione"
+          base="MobileTools-${APP_DISPLAY_VERSION}-build${APP_BUILD_NUMBER}"
+          cp "$aab" "$destinazione/$base.aab"
+          cp "$apk" "$destinazione/$base.apk"
+          (cd "$destinazione" && sha256sum "$base.aab" "$base.apk" > SHA256SUMS.txt)
+          echo "ANDROID_AAB_PATH=$destinazione/$base.aab" >> "$GITHUB_ENV"
+          {
+            echo "### Pacchetti Android firmati"
+            echo ""
+            echo "| File | SHA-256 |"
+            echo "|---|---|"
+            while read -r impronta nome; do
+              echo "| \`$nome\` | \`$impronta\` |"
+            done < "$destinazione/SHA256SUMS.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+          ls -l "$destinazione"
+
+      - name: Pubblicazione dell'artefatto MobileTools-Android-Firmato
+        uses: actions/upload-artifact@v7
+        with:
+          name: MobileTools-Android-Firmato
+          path: ${{ runner.temp }}/artefatti-android-firmati
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+      - name: Caricamento su Google Play (canale di test interno, stato bozza)
+        if: inputs.pubblica && env.PLAY_DISPONIBILE == 'true'
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.APP_ID }}
+          releaseFiles: ${{ env.ANDROID_AAB_PATH }}
+          tracks: internal
+          status: draft
+          releaseName: ${{ env.APP_DISPLAY_VERSION }} (build ${{ env.APP_BUILD_NUMBER }})
+
+      - name: Avviso sulla pubblicazione su Google Play non eseguita
+        if: inputs.pubblica && env.PLAY_DISPONIBILE != 'true'
+        run: |
+          echo "::warning title=Pubblicazione su Google Play non eseguita::È stata richiesta la pubblicazione, ma il segreto GOOGLE_PLAY_SERVICE_ACCOUNT_JSON non è configurato. I pacchetti firmati sono comunque disponibili nell'artefatto MobileTools-Android-Firmato."
+
+      - name: Rimozione dei file di firma temporanei
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/mobiletools-firma"
+          echo "File di firma temporanei rimossi."
+
+  ios-firmato:
+    name: iOS firmato (IPA)
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      APPSTORE_DISPONIBILE: ${{ secrets.APPSTORE_API_KEY_ID != '' && secrets.APPSTORE_API_ISSUER_ID != '' && secrets.APPSTORE_API_PRIVATE_KEY != '' }}
+    steps:
+      - name: Verifica dei segreti obbligatori
+        env:
+          PRESENTE_IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 != '' }}
+          PRESENTE_IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD != '' }}
+          PRESENTE_IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 != '' }}
+        run: |
+          mancanti=()
+          [ "$PRESENTE_IOS_CERTIFICATE_P12_BASE64" = "true" ] || mancanti+=("IOS_CERTIFICATE_P12_BASE64")
+          [ "$PRESENTE_IOS_CERTIFICATE_PASSWORD" = "true" ] || mancanti+=("IOS_CERTIFICATE_PASSWORD")
+          [ "$PRESENTE_IOS_PROVISIONING_PROFILE_BASE64" = "true" ] || mancanti+=("IOS_PROVISIONING_PROFILE_BASE64")
+          if [ "${#mancanti[@]}" -gt 0 ]; then
+            elenco="$(IFS=','; echo "${mancanti[*]}" | sed 's/,/, /g')"
+            echo "::error title=Segreti mancanti::Il rilascio firmato iOS non può essere eseguito. Segreti del repository non configurati: ${elenco}. Configurarli in Settings > Secrets and variables > Actions e avviare nuovamente il workflow."
+            {
+              echo "### Rilascio firmato iOS non eseguito"
+              echo ""
+              echo "Segreti del repository non configurati:"
+              echo ""
+              for segreto in "${mancanti[@]}"; do
+                echo "- \`$segreto\`"
+              done
+              echo ""
+              echo "Configurare i segreti in **Settings > Secrets and variables > Actions** e avviare nuovamente il workflow."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo "Tutti i segreti obbligatori per la firma iOS sono configurati."
+
+      - name: Scaricamento del codice sorgente
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Selezione di Xcode ${{ env.XCODE_VERSION }}
+        run: |
+          xcode_app="/Applications/Xcode_${XCODE_VERSION}.app"
+          if [ ! -d "$xcode_app" ]; then
+            disponibili="$(find /Applications -maxdepth 1 -name 'Xcode_*.app' -print | sed 's|/Applications/||' | sort | tr '\n' ' ')"
+            echo "::error title=Xcode non disponibile::La versione di Xcode ${XCODE_VERSION} non è installata sul runner. Versioni disponibili: ${disponibili}"
+            exit 1
+          fi
+          sudo xcode-select -s "$xcode_app/Contents/Developer"
+          echo "MD_APPLE_SDK_ROOT=$xcode_app" >> "$GITHUB_ENV"
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+
+      - name: Installazione di .NET ${{ env.DOTNET_VERSION }}
+        uses: actions/setup-dotnet@v6
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Ripristino della cache dei pacchetti NuGet
+        uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ github.job }}-${{ hashFiles('**/*.csproj', '**/*.props', '**/*.targets', 'global.json') }}
+          restore-keys: |
+            nuget-${{ runner.os }}-${{ github.job }}-
+
+      - name: Installazione del workload maui-ios
+        run: |
+          dotnet workload install maui-ios
+          dotnet workload list
+
+      - name: Determinazione della versione dell'app
+        env:
+          VERSIONE_RICHIESTA: ${{ inputs.versione }}
+        run: |
+          versione="${VERSIONE_RICHIESTA:-}"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [[ "$GITHUB_REF_NAME" == v* ]]; then
+            versione="${GITHUB_REF_NAME#v}"
+          fi
+          if [ -z "$versione" ]; then
+            versione="1.0.0"
+          fi
+          if ! [[ "$versione" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then
+            echo "::error title=Versione non valida::La versione indicata o ricavata dal tag non è valida. Sono ammessi da uno a tre numeri interi separati da punti, per esempio 1.2.0, eventualmente preceduti da «v» nel nome del tag."
+            exit 1
+          fi
+          {
+            echo "APP_DISPLAY_VERSION=$versione"
+            echo "APP_BUILD_NUMBER=$GITHUB_RUN_NUMBER"
+          } >> "$GITHUB_ENV"
+          echo "Versione visualizzata (CFBundleShortVersionString): $versione"
+          echo "Numero di build (CFBundleVersion): $GITHUB_RUN_NUMBER"
+
+      - name: Installazione del certificato e del profilo di provisioning
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: |
+          umask 077
+          cartella="$RUNNER_TEMP/mobiletools-firma"
+          mkdir -p "$cartella"
+          certificato="$cartella/certificato.p12"
+          profilo="$cartella/profilo.mobileprovision"
+          profilo_plist="$cartella/profilo.plist"
+          portachiavi="$cartella/firma.keychain-db"
+
+          if ! printf '%s' "$IOS_CERTIFICATE_P12_BASE64" | tr -d '\r\n\t ' | base64 --decode > "$certificato" 2>/dev/null; then
+            echo "::error title=Certificato non valido::Il contenuto del segreto IOS_CERTIFICATE_P12_BASE64 non è una codifica Base64 valida."
+            exit 1
+          fi
+          if ! printf '%s' "$IOS_PROVISIONING_PROFILE_BASE64" | tr -d '\r\n\t ' | base64 --decode > "$profilo" 2>/dev/null; then
+            echo "::error title=Profilo non valido::Il contenuto del segreto IOS_PROVISIONING_PROFILE_BASE64 non è una codifica Base64 valida."
+            exit 1
+          fi
+
+          password_portachiavi="$(openssl rand -hex 32)"
+          echo "::add-mask::$password_portachiavi"
+          security create-keychain -p "$password_portachiavi" "$portachiavi"
+          echo "IOS_KEYCHAIN_PATH=$portachiavi" >> "$GITHUB_ENV"
+          security set-keychain-settings -lut 21600 "$portachiavi"
+          security unlock-keychain -p "$password_portachiavi" "$portachiavi"
+          if ! security import "$certificato" -P "$IOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$portachiavi" > /dev/null 2>&1; then
+            echo "::error title=Certificato non importabile::Il file .p12 non può essere importato. Verificare i segreti IOS_CERTIFICATE_P12_BASE64 e IOS_CERTIFICATE_PASSWORD."
+            exit 1
+          fi
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$password_portachiavi" "$portachiavi" > /dev/null
+
+          portachiavi_utente=()
+          while IFS= read -r riga; do
+            riga="$(printf '%s' "$riga" | sed -e 's/^[[:space:]]*"//' -e 's/"[[:space:]]*$//')"
+            if [ -n "$riga" ] && [ "$riga" != "$portachiavi" ]; then
+              portachiavi_utente+=("$riga")
+            fi
+          done < <(security list-keychains -d user)
+          security list-keychains -d user -s "$portachiavi" "${portachiavi_utente[@]}"
+
+          identita_disponibili="$(security find-identity -p codesigning "$portachiavi")"
+          identita="$(printf '%s\n' "$identita_disponibili" | awk -F'"' '/^[[:space:]]*[0-9]+\) [0-9A-F]+ "/ && trovata == "" { trovata = $2; print $2 }')"
+          if [ -z "$identita" ]; then
+            echo "::error title=Identità di firma assente::Il file .p12 non contiene un certificato di firma del codice Apple con la relativa chiave privata."
+            exit 1
+          fi
+
+          if ! security cms -D -i "$profilo" > "$profilo_plist" 2>/dev/null; then
+            echo "::error title=Profilo non leggibile::Il profilo di provisioning non può essere decodificato. Verificare il segreto IOS_PROVISIONING_PROFILE_BASE64."
+            exit 1
+          fi
+          leggi_profilo() {
+            /usr/libexec/PlistBuddy -c "Print :$1" "$profilo_plist" 2>/dev/null || true
+          }
+          uuid_profilo="$(leggi_profilo UUID)"
+          nome_profilo="$(leggi_profilo Name)"
+          team_profilo="$(leggi_profilo TeamIdentifier:0)"
+          app_id_profilo="$(leggi_profilo Entitlements:application-identifier)"
+          scadenza_profilo="$(leggi_profilo ExpirationDate)"
+          tutti_i_dispositivi="$(leggi_profilo ProvisionsAllDevices)"
+          dispositivi="$(leggi_profilo ProvisionedDevices)"
+          debug_consentito="$(leggi_profilo Entitlements:get-task-allow)"
+
+          if [ -z "$uuid_profilo" ] || [ -z "$nome_profilo" ]; then
+            echo "::error title=Profilo non valido::Il profilo di provisioning non contiene il nome o l'identificativo UUID."
+            exit 1
+          fi
+          if [ "$app_id_profilo" != "$team_profilo.$APP_ID" ] && [ "$app_id_profilo" != "$team_profilo.*" ]; then
+            echo "::error title=Profilo non corrispondente::Il profilo di provisioning «$nome_profilo» è emesso per l'identificativo $app_id_profilo e non per $team_profilo.$APP_ID."
+            exit 1
+          fi
+
+          if [ "$tutti_i_dispositivi" = "true" ]; then
+            tipo_profilo="enterprise"
+            descrizione_tipo="Distribuzione aziendale (Enterprise)"
+          elif [ -n "$dispositivi" ] && [ "$debug_consentito" = "true" ]; then
+            tipo_profilo="development"
+            descrizione_tipo="Sviluppo"
+          elif [ -n "$dispositivi" ]; then
+            tipo_profilo="ad-hoc"
+            descrizione_tipo="Distribuzione Ad Hoc"
+          else
+            tipo_profilo="app-store"
+            descrizione_tipo="App Store e TestFlight"
+          fi
+
+          for cartella_profili in "$HOME/Library/MobileDevice/Provisioning Profiles" "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles"; do
+            mkdir -p "$cartella_profili"
+            cp "$profilo" "$cartella_profili/$uuid_profilo.mobileprovision"
+          done
+
+          {
+            echo "IOS_CODESIGN_KEY=$identita"
+            echo "IOS_CODESIGN_PROVISION=$nome_profilo"
+            echo "IOS_PROFILE_UUID=$uuid_profilo"
+            echo "IOS_PROFILE_TYPE=$tipo_profilo"
+          } >> "$GITHUB_ENV"
+
+          {
+            echo "### Firma iOS"
+            echo ""
+            echo "| Elemento | Valore |"
+            echo "|---|---|"
+            echo "| Identità di firma | $identita |"
+            echo "| Profilo di provisioning | $nome_profilo |"
+            echo "| Tipo di profilo | $descrizione_tipo |"
+            echo "| Team | $team_profilo |"
+            echo "| Scadenza del profilo | $scadenza_profilo |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          echo "Identità di firma: $identita"
+          echo "Profilo di provisioning: $nome_profilo ($descrizione_tipo), scadenza $scadenza_profilo"
+
+      - name: Compilazione e firma dell'IPA
+        run: |
+          dotnet publish "$APP_PROJECT" \
+            -f net10.0-ios \
+            -c Release \
+            -p:RuntimeIdentifier=ios-arm64 \
+            -p:ArchiveOnBuild=true \
+            -p:CodesignKey="$IOS_CODESIGN_KEY" \
+            -p:CodesignProvision="$IOS_CODESIGN_PROVISION" \
+            -p:CodesignKeychain="$IOS_KEYCHAIN_PATH" \
+            -p:ApplicationVersion="$APP_BUILD_NUMBER" \
+            -p:ApplicationDisplayVersion="$APP_DISPLAY_VERSION" \
+            -p:SourceRevisionId=${{ github.sha }}
+
+      - name: Preparazione dell'artefatto iOS firmato
+        run: |
+          cartella_pubblicazione="$APP_DIRECTORY/bin/Release/net10.0-ios/ios-arm64/publish"
+          ipa="$(find "$cartella_pubblicazione" -maxdepth 1 -type f -name '*.ipa' -print | sort | head -n 1)"
+          if [ -z "$ipa" ]; then
+            echo "::error title=IPA non trovato::Nessun file IPA è presente nella cartella $cartella_pubblicazione."
+            exit 1
+          fi
+          destinazione="$RUNNER_TEMP/artefatti-ios-firmati"
+          mkdir -p "$destinazione"
+          nome_ipa="MobileTools-${APP_DISPLAY_VERSION}-build${APP_BUILD_NUMBER}.ipa"
+          cp "$ipa" "$destinazione/$nome_ipa"
+          (cd "$destinazione" && shasum -a 256 "$nome_ipa" > SHA256SUMS.txt)
+          echo "IOS_IPA_PATH=$destinazione/$nome_ipa" >> "$GITHUB_ENV"
+          {
+            echo "### Pacchetto iOS firmato"
+            echo ""
+            echo "| File | SHA-256 |"
+            echo "|---|---|"
+            while read -r impronta nome; do
+              echo "| \`$nome\` | \`$impronta\` |"
+            done < "$destinazione/SHA256SUMS.txt"
+          } >> "$GITHUB_STEP_SUMMARY"
+          ls -l "$destinazione"
+
+      - name: Pubblicazione dell'artefatto MobileTools-iOS-IPA
+        uses: actions/upload-artifact@v7
+        with:
+          name: MobileTools-iOS-IPA
+          path: ${{ runner.temp }}/artefatti-ios-firmati
+          if-no-files-found: error
+          retention-days: 30
+          compression-level: 0
+
+      - name: Caricamento su App Store Connect (TestFlight)
+        if: inputs.pubblica && env.APPSTORE_DISPONIBILE == 'true' && env.IOS_PROFILE_TYPE == 'app-store'
+        uses: apple-actions/upload-testflight-build@665328adbecbc3ad929d3da710696d928b8a7ba9
+        with:
+          app-path: ${{ env.IOS_IPA_PATH }}
+          app-type: ios
+          issuer-id: ${{ secrets.APPSTORE_API_ISSUER_ID }}
+          api-key-id: ${{ secrets.APPSTORE_API_KEY_ID }}
+          api-private-key: ${{ secrets.APPSTORE_API_PRIVATE_KEY }}
+          wait-for-processing: 'false'
+
+      - name: Avviso sulla pubblicazione su TestFlight non eseguita
+        if: inputs.pubblica && (env.APPSTORE_DISPONIBILE != 'true' || env.IOS_PROFILE_TYPE != 'app-store')
+        run: |
+          if [ "$APPSTORE_DISPONIBILE" != "true" ]; then
+            echo "::warning title=Pubblicazione su TestFlight non eseguita::È stata richiesta la pubblicazione, ma i segreti APPSTORE_API_KEY_ID, APPSTORE_API_ISSUER_ID e APPSTORE_API_PRIVATE_KEY non sono tutti configurati. Il pacchetto firmato è comunque disponibile nell'artefatto MobileTools-iOS-IPA."
+          else
+            echo "::warning title=Pubblicazione su TestFlight non eseguita::È stata richiesta la pubblicazione, ma il profilo di provisioning configurato non è di tipo App Store. Per TestFlight occorre un profilo di distribuzione App Store. Il pacchetto firmato è comunque disponibile nell'artefatto MobileTools-iOS-IPA."
+          fi
+
+      - name: Rimozione del portachiavi e dei file di firma temporanei
+        if: always()
+        run: |
+          portachiavi="$RUNNER_TEMP/mobiletools-firma/firma.keychain-db"
+          if [ -f "$portachiavi" ]; then
+            security delete-keychain "$portachiavi" || true
+          fi
+          if [ -n "${IOS_PROFILE_UUID:-}" ]; then
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$IOS_PROFILE_UUID.mobileprovision"
+            rm -f "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/$IOS_PROFILE_UUID.mobileprovision"
+          fi
+          rm -rf "$RUNNER_TEMP/mobiletools-firma"
+          echo "Portachiavi temporaneo e file di firma rimossi."

@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MobileTools.App.ViewModels"
+             x:Class="MobileTools.App.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="Mobile Tools">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,20,16,32"
+                             Spacing="16"
+                             MaximumWidthRequest="760">
+
+            <VerticalStackLayout Spacing="4">
+                <Label Text="Diagnostica dell'installazione"
+                       Style="{StaticResource PageHeading}"
+                       SemanticProperties.HeadingLevel="Level1" />
+                <Label Text="La pagina riporta la build installata, il canale di distribuzione attraverso il quale è pervenuta e le caratteristiche del dispositivo."
+                       Style="{StaticResource PageIntro}" />
+            </VerticalStackLayout>
+
+            <Border Style="{StaticResource HighlightBorder}"
+                    StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Canale d'installazione rilevato"
+                           Style="{StaticResource HighlightCaption}" />
+                    <Label Text="{Binding ChannelTitle}"
+                           Style="{StaticResource ChannelTitle}"
+                           SemanticProperties.HeadingLevel="Level2" />
+                    <Label Text="{Binding ChannelDescription}"
+                           Style="{StaticResource ChannelDescription}" />
+                    <Label Text="{Binding BuildSummary, StringFormat='Build installata: {0}'}"
+                           Style="{StaticResource BuildSummary}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}"
+                    StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Applicazione"
+                           Style="{StaticResource SectionTitle}"
+                           SemanticProperties.HeadingLevel="Level2" />
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Nome" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding AppName}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Identificativo del pacchetto" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding PackageId}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Versione" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding Version}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Numero di build" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding BuildNumber}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Commit sorgente" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding Commit}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Data della rilevazione" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding GeneratedAt}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}"
+                    StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Installazione"
+                           Style="{StaticResource SectionTitle}"
+                           SemanticProperties.HeadingLevel="Level2" />
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Canale" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding ChannelTitle}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Pacchetto installatore" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding InstallerPackage}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <VerticalStackLayout Spacing="10"
+                                         IsVisible="{Binding HasProfile}">
+                        <Label Text="Profilo di provisioning"
+                               Style="{StaticResource SubsectionTitle}"
+                               SemanticProperties.HeadingLevel="Level3" />
+
+                        <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                            <Label Text="Nome del profilo" Style="{StaticResource FieldLabel}" />
+                            <Label Grid.Column="1" Text="{Binding ProfileName}" Style="{StaticResource FieldValue}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                            <Label Text="Team" Style="{StaticResource FieldLabel}" />
+                            <Label Grid.Column="1" Text="{Binding ProfileTeam}" Style="{StaticResource FieldValue}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                            <Label Text="Scadenza" Style="{StaticResource FieldLabel}" />
+                            <Label Grid.Column="1" Text="{Binding ProfileExpiration}" Style="{StaticResource FieldValue}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                            <Label Text="Dispositivi autorizzati" Style="{StaticResource FieldLabel}" />
+                            <Label Grid.Column="1" Text="{Binding ProfileDevices}" Style="{StaticResource FieldValue}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                            <Label Text="Debug consentito" Style="{StaticResource FieldLabel}" />
+                            <Label Grid.Column="1" Text="{Binding ProfileDebugging}" Style="{StaticResource FieldValue}" />
+                        </Grid>
+
+                        <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                            <Label Text="Ambiente notifiche push" Style="{StaticResource FieldLabel}" />
+                            <Label Grid.Column="1" Text="{Binding ProfilePushEnvironment}" Style="{StaticResource FieldValue}" />
+                        </Grid>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CardBorder}"
+                    StrokeShape="RoundRectangle 12">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Dispositivo"
+                           Style="{StaticResource SectionTitle}"
+                           SemanticProperties.HeadingLevel="Level2" />
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Sistema operativo" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding PlatformText}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Versione del sistema" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding OsVersion}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Produttore" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding Manufacturer}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Modello" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding Model}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Tipo di dispositivo" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding DeviceTypeText}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12">
+                        <Label Text="Formato" Style="{StaticResource FieldLabel}" />
+                        <Label Grid.Column="1" Text="{Binding IdiomText}" Style="{StaticResource FieldValue}" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <VerticalStackLayout Spacing="10">
+                <Button Text="Copia il rapporto"
+                        Style="{StaticResource PrimaryButton}"
+                        Command="{Binding CopyReportCommand}"
+                        SemanticProperties.Description="Copia il rapporto diagnostico negli appunti" />
+                <Button Text="Condividi il rapporto"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding ShareReportCommand}"
+                        SemanticProperties.Description="Condivide il rapporto diagnostico tramite le applicazioni disponibili sul dispositivo" />
+                <Button Text="Aggiorna i dati"
+                        Style="{StaticResource SecondaryButton}"
+                        Command="{Binding RefreshCommand}"
+                        SemanticProperties.Description="Rileva nuovamente i dati dell'applicazione, dell'installazione e del dispositivo" />
+
+                <Label Text="{Binding StatusMessage}"
+                       IsVisible="{Binding HasStatusMessage}"
+                       Style="{StaticResource StatusMessage}">
+                    <Label.Triggers>
+                        <DataTrigger TargetType="Label"
+                                     Binding="{Binding IsStatusError}"
+                                     Value="True">
+                            <Setter Property="TextColor"
+                                    Value="{AppThemeBinding Light={StaticResource Error}, Dark={StaticResource ErrorDark}}" />
+                        </DataTrigger>
+                    </Label.Triggers>
+                </Label>
+            </VerticalStackLayout>
+
+            <Label Text="Mobile Tools · Elettrondata S.r.l."
+                   Style="{StaticResource FooterText}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
