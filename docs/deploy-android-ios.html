@@ -195,7 +195,7 @@ p.fonte+p.fonte{border-top:0;padding-top:0;margin-top:4px}
 <li>Windows 10 o Windows 11 a 64 bit su processore x64. L'emulatore Android richiede l'architettura x64 e non è supportato sui PC Windows con processore ARM: su tali postazioni le prove si eseguono su un telefono reale.</li>
 <li>Estensioni di virtualizzazione (Intel VT-x con EPT oppure AMD-V) attive nel BIOS o UEFI.</li>
 <li>Funzionalità Windows <strong>Piattaforma hypervisor Windows</strong> (Windows Hypervisor Platform, WHPX) attiva: si abilita da «Attiva o disattiva funzionalità di Windows» e richiede un riavvio. È l'unica operazione che richiede privilegi di amministratore.</li>
-<li>Git for Windows, che include anche un eseguibile OpenSSL, necessario agli script per i certificati Apple.</li>
+<li>Git for Windows, che include anche un eseguibile OpenSSL, necessario agli script per i certificati Apple, e il comando <code>yes.exe</code>, con cui <code>Install-Prerequisites.ps1</code> accetta le licenze dell'SDK Android in modo non interattivo.</li>
 </ul>
 <div class="nota attenzione"><span class="nota-titolo">Accelerazione dell'emulatore</span><p>Google indica WHPX come hypervisor raccomandato su Windows. Il driver alternativo Android Emulator hypervisor driver (AEHD) viene dismesso il 31/12/2026: le postazioni che lo utilizzano devono passare a WHPX.</p></div>
 
@@ -313,7 +313,7 @@ docs/deploy-android-ios.html  docs/distribuzione-store.html  docs/installazione-
 <tr><td>Versioni minime</td><td>Android 21, iOS 15.0, Windows 10.0.17763.0</td><td>Il target <code>net10.0-android</code> compila contro l'API 36 (Android 16), valore predefinito di .NET 10.</td></tr>
 </tbody></table></div>
 <div class="nota attenzione"><span class="nota-titolo">Identificativo definitivo</span><p>In Google Play i nomi di pacchetto sono univoci e permanenti: non possono essere eliminati né riutilizzati. Lo stesso identificativo è legato in modo stabile all'App ID e al record dell'app in App Store Connect. <code>it.elettrondata.mobiletools</code> non va quindi modificato dopo il primo caricamento.</p></div>
-<div class="nota"><span class="nota-titolo">Versione minima di Android</span><p>Per .NET 10 Microsoft ha portato a 24 il valore predefinito di <code>SupportedOSPlatformVersion</code> nei modelli di progetto, per prevenire errori in esecuzione legati al desugaring dei metodi di interfaccia Java predefiniti. Il valore 21 dichiarato dal progetto resta supportato.</p></div>
+<div class="nota"><span class="nota-titolo">Versione minima di Android</span><p>Per .NET 10 Microsoft ha portato a 24 il valore predefinito di <code>SupportedOSPlatformVersion</code> nei modelli di progetto, per prevenire errori in esecuzione legati al desugaring dei metodi di interfaccia Java predefiniti. Il progetto Mobile Tools adotta lo stesso valore: Android 7.0 (API 24).</p></div>
 
 <h3>Versione e numero di build</h3>
 <div class="tabella"><table><thead><tr><th>Proprietà MSBuild</th><th>Android</th><th>iOS</th><th>Regola</th></tr></thead><tbody>
@@ -675,7 +675,7 @@ git push origin v1.0.0</code></pre></div>
 xcodebuild -version
 dotnet --version
 dotnet workload --info</code></pre></div>
-<div class="nota attenzione"><span class="nota-titolo">Ciclo di vita UIScene con Xcode 27</span><p>Le app compilate con l'SDK di iOS 27 (Xcode 27) devono adottare il ciclo di vita basato sulle scene UIKit, altrimenti si chiudono all'avvio su iOS 27. Per .NET 10 Microsoft indica di usare .NET MAUI 10.0.110 o successivo e di aggiungere a <code>Platforms/iOS</code> un <code>SceneDelegate</code> derivato da <code>MauiUISceneDelegate</code> e la chiave <code>UIApplicationSceneManifest</code> in <code>Info.plist</code>. Le versioni del workload che includono il controllo segnalano la mancanza con l'errore MT7199.</p></div>
+<div class="nota attenzione"><span class="nota-titolo">Ciclo di vita UIScene con Xcode 27</span><p>Le app compilate con l'SDK di iOS 27 (Xcode 27) devono adottare il ciclo di vita basato sulle scene UIKit, altrimenti si chiudono all'avvio su iOS 27. Per .NET 10 Microsoft indica di usare .NET MAUI 10.0.110 o successivo e di aggiungere a <code>Platforms/iOS</code> un <code>SceneDelegate</code> derivato da <code>MauiUISceneDelegate</code> e la chiave <code>UIApplicationSceneManifest</code> in <code>Info.plist</code>. Mobile Tools adotta già questa configurazione, con il pacchetto <code>Microsoft.Maui.Controls</code> 10.0.130. Le versioni del workload che includono il controllo segnalano la mancanza con l'errore MT7199.</p></div>
 
 <h3>Costi</h3>
 <div class="cifre">

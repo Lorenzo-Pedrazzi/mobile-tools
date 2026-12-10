@@ -46,6 +46,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
+      MobileToolsTargetPlatform: android
       PLAY_DISPONIBILE: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - name: Verifica dei segreti obbligatori
@@ -251,6 +252,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 60
     env:
+      MobileToolsTargetPlatform: ios
       APPSTORE_DISPONIBILE: ${{ secrets.APPSTORE_API_KEY_ID != '' && secrets.APPSTORE_API_ISSUER_ID != '' && secrets.APPSTORE_API_PRIVATE_KEY != '' }}
     steps:
       - name: Verifica dei segreti obbligatori

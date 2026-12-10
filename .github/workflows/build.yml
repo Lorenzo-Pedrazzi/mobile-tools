@@ -83,6 +83,8 @@ jobs:
     name: Android (APK di prova)
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      MobileToolsTargetPlatform: android
     steps:
       - name: Scaricamento del codice sorgente
         uses: actions/checkout@v7
@@ -199,6 +201,8 @@ jobs:
     name: iOS (app per il Simulatore)
     runs-on: xcode-27
     timeout-minutes: 60
+    env:
+      MobileToolsTargetPlatform: ios
     steps:
       - name: Scaricamento del codice sorgente
         uses: actions/checkout@v7
@@ -313,6 +317,8 @@ jobs:
     name: iOS (IPA per dispositivo non firmato)
     runs-on: xcode-27
     timeout-minutes: 60
+    env:
+      MobileToolsTargetPlatform: ios
     steps:
       - name: Scaricamento del codice sorgente
         uses: actions/checkout@v7

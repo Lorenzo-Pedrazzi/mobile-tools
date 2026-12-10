@@ -9,7 +9,7 @@ Lo script verifica la presenza dei componenti elencati di seguito e installa nel
 - Workload .NET MAUI maui-android, maui-ios e maui-windows: sono considerati validi anche i workload android, ios e maui-windows installati da Visual Studio. Se l'SDK .NET si trova in una cartella che richiede privilegi di amministratore, lo script indica la procedura da seguire e prosegue con gli altri controlli.
 - JDK: è accettato un JDK di versione 17 o 21 già presente, compreso quello installato da Visual Studio; in mancanza viene installato Microsoft OpenJDK 21 in %LOCALAPPDATA%\Programs\Microsoft\jdk-21.
 - SDK Android con i pacchetti platform-tools, platforms;android-36, build-tools;36.0.0, cmdline-tools;latest, emulator e system-images;android-36;google_apis;x86_64. Se l'SDK già configurato, anche da Visual Studio, non esiste o non è scrivibile, viene predisposto un SDK in %LOCALAPPDATA%\Android\Sdk, nel quale vengono copiati i pacchetti già disponibili.
-- Licenze dell'SDK Android, accettate in modo non interattivo.
+- Licenze dell'SDK Android, accettate in modo non interattivo tramite il comando yes.exe di Git per Windows, che deve quindi essere installato.
 - Dispositivo virtuale MobileTools_API36 (Pixel 7, immagine Google APIs x86_64, API 36) e accelerazione hardware dell'emulatore.
 
 Al termine lo script scrive nella radice del repository il file MobileTools.local.props, escluso dal controllo di versione, con le proprietà AndroidSdkDirectory e JavaSdkDirectory della postazione, e stampa un riepilogo con le colonne Componente, Stato e Percorso.

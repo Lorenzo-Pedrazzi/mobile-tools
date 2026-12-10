@@ -305,7 +305,7 @@ In alternativa si usa direttamente <code>adb install -r "&lt;percorso del file .
 <ul>
 <li>Un file <code>.apk</code> firmato. Un file <code>.aab</code> non si installa direttamente: la conversione è descritta nel <a href="#adb">capitolo 4</a>.</li>
 <li>Per Mobile Tools, uno dei due artefatti di GitHub Actions: <code>MobileTools-Android-APK</code> del workflow «Compilazione» (<code>build.yml</code>), firmato con la chiave di debug e destinato alle prove, oppure <code>MobileTools-Android-Firmato</code> del workflow «Rilascio firmato» (<code>release.yml</code>), firmato con la chiave di caricamento aziendale. L'artefatto di prova contiene anche <code>SHA256SUMS.txt</code> con l'impronta del file e <code>ISTRUZIONI.txt</code>.</li>
-<li>Un dispositivo con una versione di Android non inferiore al minSdk dell'app: per Mobile Tools Android 5.0 (API 21), come indicato nel file di progetto.</li>
+<li>Un dispositivo con una versione di Android non inferiore al minSdk dell'app: per Mobile Tools Android 7.0 (API 24), come indicato nel file di progetto.</li>
 <li>Sui Samsung Galaxy con One UI 6.0 (Android 14) o successiva, Auto Blocker disattivato: è attivo di default e consente solo le installazioni dagli store ufficiali (Impostazioni › Sicurezza e privacy).</li>
 </ul>
 

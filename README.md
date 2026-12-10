@@ -37,7 +37,7 @@ docs/                               documentazione operativa in formato HTML
 
 ## Prerequisiti della postazione di sviluppo
 
-La postazione di riferimento è un PC con Windows 10 o Windows 11 a 64 bit, con Git e un editor (Visual Studio Code oppure Visual Studio 2026). Per l'emulatore Android è necessario che la virtualizzazione hardware sia attiva nel firmware e che sia disponibile la Piattaforma Windows Hypervisor.
+La postazione di riferimento è un PC con Windows 10 o Windows 11 a 64 bit, con Git per Windows (che fornisce anche OpenSSL, usato dagli script per i certificati Apple, e il comando `yes.exe`, usato per accettare le licenze dell'SDK Android) e un editor (Visual Studio Code oppure Visual Studio 2026). Per l'emulatore Android è necessario che la virtualizzazione hardware sia attiva nel firmware e che sia disponibile la Piattaforma Windows Hypervisor.
 
 Tutti gli altri strumenti sono installati per l'utente corrente, senza privilegi di amministratore, dallo script `scripts/Install-Prerequisites.ps1`, che verifica e, se mancano, installa:
 
@@ -114,6 +114,13 @@ In alternativa è possibile installare un APK già compilato, per esempio quello
 ```powershell
 .\scripts\Install-AndroidApk.ps1 "C:\Download\MobileTools-1.0.0-build42.apk"
 Get-Help ".\scripts\Install-AndroidApk.ps1" -Detailed
+```
+
+L'APK della configurazione Debug compilato sulla postazione non contiene gli assembly .NET, che `dotnet build -t:Run` trasferisce a parte (Fast Deployment): installato da solo con lo script o con `adb install`, si chiude all'avvio. Per installare un APK compilato sulla postazione si usa quindi la configurazione Release:
+
+```powershell
+dotnet publish ".\src\MobileTools.App\MobileTools.App.csproj" -f net10.0-android -c Release -p:AndroidPackageFormats=apk
+.\scripts\Install-AndroidApk.ps1 ".\src\MobileTools.App\bin\Release\net10.0-android\publish\it.elettrondata.mobiletools-Signed.apk"
 ```
 
 Android non consente di aggiornare un'applicazione con un pacchetto firmato da una chiave diversa. Gli APK compilati sulla postazione, quelli del workflow «Compilazione» (chiave di debug del runner) e quelli del workflow «Rilascio firmato» (chiave di caricamento) hanno firme differenti: prima di passare da una provenienza all'altra occorre disinstallare l'applicazione dal dispositivo (`adb uninstall it.elettrondata.mobiletools`).

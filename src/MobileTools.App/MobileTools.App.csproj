@@ -3,6 +3,9 @@
   <PropertyGroup>
     <TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
     <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(MobileToolsTargetPlatform)' == 'android'">net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="'$(MobileToolsTargetPlatform)' == 'ios'">net10.0-ios</TargetFrameworks>
+    <TargetFrameworks Condition="'$(MobileToolsTargetPlatform)' == 'windows'">net10.0-windows10.0.19041.0</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RootNamespace>MobileTools.App</RootNamespace>
     <UseMaui>true</UseMaui>
