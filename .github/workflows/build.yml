@@ -218,7 +218,7 @@ jobs:
             exit 1
           fi
           sudo xcode-select -s "$xcode_app/Contents/Developer"
-          echo "MD_APPLE_SDK_ROOT=$xcode_app" >> "$GITHUB_ENV"
+          echo "DEVELOPER_DIR=$xcode_app/Contents/Developer" >> "$GITHUB_ENV"
           xcodebuild -version
           xcrun --sdk iphonesimulator --show-sdk-version
 
@@ -334,7 +334,7 @@ jobs:
             exit 1
           fi
           sudo xcode-select -s "$xcode_app/Contents/Developer"
-          echo "MD_APPLE_SDK_ROOT=$xcode_app" >> "$GITHUB_ENV"
+          echo "DEVELOPER_DIR=$xcode_app/Contents/Developer" >> "$GITHUB_ENV"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
